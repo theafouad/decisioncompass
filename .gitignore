@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# compass runtime data
+/data/user-kb.json
+/data/uploads/
+.env.local
