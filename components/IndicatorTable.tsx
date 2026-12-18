@@ -163,7 +163,7 @@ const BADGE: Record<Exclude<Cat, "all">, string> = {
   rates: "bg-brand-soft text-brand",
   fx: "bg-[#e6f5f2] text-[#0b6e61]",
 };
-const LVL: Record<Level, { ar: string; en: string; mark: string; cls: string }> = {
+export const LVL: Record<Level, { ar: string; en: string; mark: string; cls: string }> = {
   good: { ar: "طبيعي", en: "Normal", mark: "●", cls: "status-good border" },
   warning: { ar: "تحذير", en: "Warning", mark: "!", cls: "status-warning border" },
   critical: { ar: "حرج", en: "Critical", mark: "▲", cls: "status-critical border" },
@@ -199,7 +199,7 @@ function MiniSpark({ values }: { values: number[] }) {
   );
 }
 
-function useIndicatorRows(lang: Locale): Row[] {
+export function useIndicatorRows(lang: Locale): Row[] {
   const m = useLiveMarket();
   return useMemo<Row[]>(() => {
     const out: Row[] = [];
@@ -308,7 +308,7 @@ export function MarketHighlights({ lang }: { lang: Locale }) {
   );
 }
 
-function HiCard({ title, children }: { title: string; children: React.ReactNode }) {
+export function HiCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="card p-5">
       <div className="mb-2 text-[14px] font-bold">{title}</div>
@@ -317,7 +317,7 @@ function HiCard({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-function HiRow({ i, name, value, children }: { i: string; name: string; value: string; children: React.ReactNode }) {
+export function HiRow({ i, name, value, children }: { i: string; name: string; value: string; children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-3 py-1.5 text-[13.5px]">
       <span className="num w-4 text-faint">{i}</span>

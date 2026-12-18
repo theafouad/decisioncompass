@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Chart } from "@/components/charts";
-import { HomeTabs, TopAlerts } from "@/components/HomeTabs";
+import { HomeTabs } from "@/components/HomeTabs";
 import { Card, CiteList, Kpi } from "@/components/ui";
 import { BUDGET, FY, INTEREST, SENSITIVITY } from "@/lib/data/budget";
 import { bn, fyLabel, pct } from "@/lib/format";
@@ -25,8 +25,7 @@ export default async function Overview({ params }: { params: Promise<{ lang: str
         <Kpi lang={lang} label={A("الفائض الأولي", "Primary surplus")} value={pct(BUDGET.ratios.primarySurplusGDP[i], lang)} sub={bn(BUDGET.primarySurplus[i], lang, 0)} />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.6fr]">
-        <TopAlerts lang={lang} />
+      <div>
         <Card>
           <Chart
             lang={lang}
@@ -54,23 +53,33 @@ export default async function Overview({ params }: { params: Promise<{ lang: str
         </Card>
       </div>
 
-      <Card title={A("تقارير جاهزة", "Ready reports")} actions={<Link href={`/${lang}/reports`} className="text-xs font-medium text-brand">{A("كل التقارير", "All reports")}</Link>}>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {TEMPLATES.map((t) => (
-            <Link key={t.id} href={`/${lang}/${t.kind === "dashboard" ? t.href : `reports/${t.id}`}`} className="group rounded-xl border border-line p-4 transition hover:border-brand hover:bg-brand-soft/40">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-soft text-sm text-brand">{t.icon}</span>
-                <span className="chip">{t.kind === "dashboard" ? A("لوحة مؤشرات", "Dashboard") : A("تقرير", "Report")}</span>
-              </div>
-              <div className="text-sm font-semibold leading-relaxed group-hover:text-brand">{t.title[lang]}</div>
-              <div className="mt-1 text-xs leading-relaxed text-muted">{t.desc[lang]}</div>
-            </Link>
-          ))}
-        </div>
-      </Card>
-
     </div>
   );
 
-  return <HomeTabs lang={lang} overview={overview} />;
+  const reports = (
+    <section>
+      <div className="mb-3 flex items-end justify-between">
+        <h2 className="text-[18px] font-bold text-navy">{A("أحدث التقارير", "Latest reports")}</h2>
+        <Link href={`/${lang}/reports`} className="text-[13px] font-semibold text-brand hover:underline">
+          {A("كل التقارير", "All reports")}
+        </Link>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {TEMPLATES.filter((t) => t.kind === "report")
+          .slice(0, 3)
+          .map((t) => (
+            <Link key={t.id} href={`/${lang}/reports/${t.id}`} className="doc-card group">
+              <div className="h-[3px] bg-gold" aria-hidden />
+              <div className="flex flex-1 flex-col gap-1.5 p-5">
+                <span className="text-[11px] font-bold text-gold-ink">{A("تقرير تحليلي", "Analytical report")}</span>
+                <h3 className="text-[15px] font-bold leading-relaxed text-navy group-hover:text-brand">{t.title[lang]}</h3>
+                <p className="text-[12.5px] leading-relaxed text-muted">{t.desc[lang]}</p>
+              </div>
+            </Link>
+          ))}
+      </div>
+    </section>
+  );
+
+  return <HomeTabs lang={lang} overview={overview} reports={reports} />;
 }
