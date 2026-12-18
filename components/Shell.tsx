@@ -28,6 +28,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
 
   const nav: { key: IconName; href: string; label: string }[] = [
     { key: "overview", href: "", label: d.nav.overview },
+    { key: "chart", href: "/budget-map", label: d.nav.budget },
     { key: "markets", href: "/markets", label: d.nav.markets },
     { key: "interest", href: "/dashboards/interest", label: d.nav.interest },
     { key: "oil", href: "/dashboards/oil", label: d.nav.oil },
@@ -44,7 +45,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
         <div className="flex h-14 items-center gap-4 px-4 lg:px-8">
           <Link href={`/${lang}`} className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
             <Logo />
-            <span className="text-[15px] font-bold tracking-tight">{d.appName}</span>
+            <span className="whitespace-nowrap text-[15px] font-bold tracking-tight">{d.appName}</span>
           </Link>
           <nav className="hidden h-full items-stretch xl:flex" aria-label={d.sections}>
             {nav.map((n) => (
@@ -52,11 +53,11 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
                 key={n.key}
                 href={`/${lang}${n.href}`}
                 aria-current={isActive(n.href) ? "page" : undefined}
-                className={`group relative flex items-center gap-1.5 px-3 text-[13px] transition ${
+                className={`group relative flex items-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] transition 2xl:px-3 ${
                   isActive(n.href) ? "font-semibold text-white" : "text-white/65 hover:text-white"
                 }`}
               >
-                <Icon name={n.key} size={15} />
+                <Icon name={n.key} size={15} className="hidden 2xl:block" />
                 {n.label}
                 {isActive(n.href) && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-gold-bright" aria-hidden />}
               </Link>

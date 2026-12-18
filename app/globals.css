@@ -363,3 +363,25 @@ table.data td {
 }
 .draw-line { stroke-dasharray: 1; animation: ai-draw 1.2s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .draw-line { animation: none; } }
+
+/* ── 3D budget map labels ── */
+.city-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 170px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 2px 8px rgb(15 27 45 / 0.12);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.city-label b { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.city-label span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.city-label.is-active { background: var(--navy); color: #fff; z-index: 2; }
+.city-label.is-active span { color: rgb(255 255 255 / 0.75); }

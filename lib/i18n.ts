@@ -16,6 +16,7 @@ const dict = {
   ministry: { ar: "وزارة المالية — جمهورية مصر العربية", en: "Ministry of Finance — Arab Republic of Egypt" },
   nav: {
     overview: { ar: "الرئيسية", en: "Home" },
+    budget: { ar: "خريطة الموازنة", en: "Budget map" },
     reports: { ar: "التقارير", en: "Reports" },
     interest: { ar: "الفائدة والدين", en: "Rates & debt" },
     oil: { ar: "النفط والموازنة", en: "Oil & budget" },
