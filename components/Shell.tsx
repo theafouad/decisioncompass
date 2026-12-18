@@ -6,25 +6,7 @@ import { useEffect, useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
 import { LiveTicker } from "./LiveTicker";
 import { NotificationBell, Toasts } from "./Notifications";
-
-const ICONS: Record<string, string> = {
-  overview: "M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z",
-  reports: "M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5M9 12h8M9 16h8M9 8h3",
-  interest: "M3 17l6-6 4 4 8-8M15 7h6v6",
-  oil: "M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12Z",
-  markets: "M4 19V9M10 19V5M16 19v-8M22 19H2",
-  library: "M4 4h6v16H4V4Zm10 0h6v16h-6V4ZM10 6h4M10 18h4",
-  ask: "M4 5h16v11H8l-4 4V5Zm5 5h.01M12 10h.01M15 10h.01",
-  alerts: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
-};
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={d} />
-    </svg>
-  );
-}
+import { Icon, type IconName } from "./icons";
 
 export function Shell({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   const d = getDict(lang);
@@ -41,7 +23,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
       .catch(() => setAi(false));
   }, []);
 
-  const nav: { key: keyof typeof ICONS; href: string; label: string }[] = [
+  const nav: { key: IconName; href: string; label: string }[] = [
     { key: "overview", href: "", label: d.nav.overview },
     { key: "reports", href: "/reports", label: d.nav.reports },
     { key: "interest", href: "/dashboards/interest", label: d.nav.interest },
@@ -82,11 +64,11 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
                 key={n.key}
                 href={`/${lang}${n.href}`}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
+                className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
                   isActive(n.href) ? "bg-white/12 font-semibold text-white" : "text-white/75 hover:bg-white/6 hover:text-white"
                 }`}
               >
-                <Icon d={ICONS[n.key]} />
+                <Icon name={n.key} size={18} />
                 <span>{n.label}</span>
               </Link>
             ))}

@@ -124,7 +124,7 @@ export function Ask({ lang }: { lang: Locale }) {
               )}
               <div className="flex gap-2">
                 <Link className="btn btn-sm" href={`/${lang}/reports/custom#topic=${encodeURIComponent(t.q)}`}>
-                  {A("حوّل إلى تقرير قابل للتحرير", "Turn into an editable report")}
+                  {A("اجعله تقريراً", "Make a report")}
                 </Link>
               </div>
             </>

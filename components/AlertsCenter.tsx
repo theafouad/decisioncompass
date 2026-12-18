@@ -67,10 +67,10 @@ export function AlertsCenter({ lang }: { lang: Locale }) {
             <h2 className="text-[15px] font-semibold">{A("سجل الإشعارات", "Notification history")}</h2>
             <div className="flex gap-3 text-xs">
               <button className="text-brand hover:underline" onClick={markAllRead}>
-                {A("تحديد الكل كمقروء", "Mark all read")}
+                {A("قراءة الكل", "Read all")}
               </button>
               <button className="text-muted hover:underline" onClick={clearNotices}>
-                {A("مسح السجل", "Clear")}
+                {A("مسح", "Clear")}
               </button>
             </div>
           </div>
@@ -170,7 +170,7 @@ function AlertCard({ a, lang, bnTxt }: { a: Alert; lang: Locale; bnTxt: (mn: num
         </div>
       )}
       <Link href={`/${lang}${a.href}`} className="mt-3 inline-block text-xs font-semibold text-brand hover:underline">
-        {A("فتح التحليل", "Open analysis")}
+        {A("افتح", "Open")}
       </Link>
     </div>
   );

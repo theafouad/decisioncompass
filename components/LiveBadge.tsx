@@ -22,7 +22,7 @@ export function LiveBadge({ lang }: { lang: Locale }) {
         <span aria-hidden>{live ? "●" : "○"}</span> {label}
       </span>
       <button type="button" className="btn btn-sm" onClick={() => void refreshMarket(true)} disabled={m.status === "loading"}>
-        {m.status === "loading" ? A("جارٍ التحديث…", "Refreshing…") : A("تحديث الآن", "Refresh now")}
+        {m.status === "loading" ? A("جارٍ التحديث…", "Refreshing…") : A("تحديث", "Refresh")}
       </button>
       <span className="text-muted">{A("يتجدد تلقائياً كل دقيقة", "Auto-refreshes every minute")}</span>
     </div>

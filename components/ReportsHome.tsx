@@ -36,7 +36,7 @@ export function ReportsHome({ lang }: { lang: Locale }) {
         >
           <input className="input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={A("مثال: أثر تراجع إيرادات قناة السويس على العجز", "e.g. Impact of lower Suez Canal revenue on the deficit")} />
           <button className="btn btn-primary justify-center" disabled={!topic.trim()}>
-            {A("إعداد التقرير", "Draft brief")}
+            {A("اكتب التقرير", "Write report")}
           </button>
         </form>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export function ReportsHome({ lang }: { lang: Locale }) {
               </div>
               <div className="font-semibold leading-relaxed group-hover:text-brand">{t.title[lang]}</div>
               <div className="text-sm leading-relaxed text-muted">{t.desc[lang]}</div>
-              <div className="mt-auto pt-1 text-sm font-medium text-brand">{t.kind === "dashboard" ? A("فتح اللوحة ←", "Open dashboard →") : A("إنشاء التقرير ←", "Create report →")}</div>
+              <div className="mt-auto pt-1 text-sm font-medium text-brand">{t.kind === "dashboard" ? A("افتح ←", "Open →") : A("أنشئ ←", "Create →")}</div>
             </Link>
           ))}
         </div>

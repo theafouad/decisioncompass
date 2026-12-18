@@ -49,7 +49,7 @@ export function NotificationBell({ lang }: { lang: Locale }) {
               <span className="text-sm font-semibold">{A("التنبيهات", "Notifications")}</span>
               {unread > 0 && (
                 <button className="text-xs text-brand hover:underline" onClick={markAllRead}>
-                  {A("تحديد الكل كمقروء", "Mark all read")}
+                  {A("قراءة الكل", "Read all")}
                 </button>
               )}
             </div>
@@ -78,7 +78,7 @@ export function NotificationBell({ lang }: { lang: Locale }) {
               ))}
             </ul>
             <Link href={`/${lang}/alerts`} className="block border-t border-line px-4 py-2.5 text-center text-xs font-semibold text-brand hover:bg-bg" onClick={() => setOpen(false)}>
-              {A("مركز التنبيهات والإعدادات", "Alert centre & settings")}
+              {A("كل التنبيهات", "All alerts")}
             </Link>
           </div>
         </>
@@ -99,7 +99,7 @@ export function Toasts({ lang }: { lang: Locale }) {
               <div className="text-[13px] font-semibold leading-snug">{t.title[lang]}</div>
               <div className="mt-1 text-xs leading-relaxed text-muted">{t.body[lang]}</div>
               <Link href={`/${lang}${t.href}`} className="mt-2 inline-block text-xs font-semibold text-brand hover:underline" onClick={() => dismissToast(t.nid)}>
-                {A("عرض التفاصيل", "View details")}
+                {A("التفاصيل", "Details")}
               </Link>
             </div>
             <button className="text-faint hover:text-ink" aria-label={A("إغلاق", "Dismiss")} onClick={() => dismissToast(t.nid)}>
