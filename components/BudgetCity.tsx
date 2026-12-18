@@ -4,22 +4,24 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { createModelKit } from "@/lib/city-models";
 import { squarify } from "@/lib/treemap";
 
 export type CityItem = { id: string; value: number; label: string; valueLabel: string; shareLabel: string };
 
 const PLOT = { w: 16, d: 10 };
 const GAP = 0.14;
-const BASE_H = 1.3;
+const BASE_H = 0.34; // slab under each sector
+const CELL = 2.5; // target size of one landmark cell; big tiles get a small grid of landmarks
 // Sequential navy ramp (light → deep) for magnitude; gold is reserved for the selection.
 const RAMP = ["#c9d8ef", "#9db8e0", "#6f94cc", "#4673b5", "#285699", "#17407a", "#0f2e5a"];
 const GOLD = new THREE.Color("#d4a843");
 
-type Block = { id: string; mesh: THREE.Mesh; base: THREE.Color; label: HTMLDivElement; lift: number; target: number; grow: number; share: number; lw: number; lh: number };
+type Block = { id: string; group: THREE.Group; slab: THREE.Mesh; top: number; base: THREE.Color; label: HTMLDivElement; lift: number; target: number; grow: number; share: number; lw: number; lh: number };
 
 /**
- * A 3D treemap: each block's footprint is proportional to its value (honest area encoding);
- * height is constant so volume never exaggerates differences. Drag to orbit, scroll to zoom,
+ * A 3D treemap: each tile's footprint is proportional to its value (honest area encoding), and a
+ * landmark model on it says what the sector is (repeated on a grid on larger tiles, like a small city). Drag to orbit, scroll to zoom,
  * click a block to select it.
  */
 export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { items: CityItem[]; selected: string | null; onSelect: (id: string) => void; lang: "ar" | "en"; height?: number }) {
@@ -93,20 +95,38 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
     const total = items.reduce((a, i) => a + i.value, 0);
     const rects = squarify(items, { x: -PLOT.w / 2, y: -PLOT.d / 2, w: PLOT.w, h: PLOT.d });
     const sorted = [...items].sort((a, b) => a.value - b.value);
+    const kit = createModelKit();
     const blocks: Block[] = rects.map((r, k) => {
       const rank = sorted.findIndex((s) => s.id === r.id) / Math.max(1, sorted.length - 1);
       const base = new THREE.Color(RAMP[Math.round(rank * (RAMP.length - 1))]);
       const w = Math.max(0.08, r.w - GAP);
       const d = Math.max(0.08, r.h - GAP);
-      const geo = new RoundedBoxGeometry(w, BASE_H, d, 3, Math.min(0.12, w / 4, d / 4));
-      geo.translate(0, BASE_H / 2, 0);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: base.clone(), roughness: 0.55, metalness: 0.05 }));
-      mesh.position.set(r.x + r.w / 2, 0, r.y + r.h / 2);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData.id = r.id;
-      mesh.scale.y = reduced ? 1 : 0.001;
-      scene.add(mesh);
+      const group = new THREE.Group();
+      group.position.set(r.x + r.w / 2, 0, r.y + r.h / 2);
+      group.userData.id = r.id;
+      const slabGeo = new RoundedBoxGeometry(w, BASE_H, d, 3, Math.min(0.1, w / 4, d / 4));
+      slabGeo.translate(0, BASE_H / 2, 0);
+      const slab = new THREE.Mesh(slabGeo, new THREE.MeshStandardMaterial({ color: base.clone(), roughness: 0.55, metalness: 0.05 }));
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      group.add(slab);
+      // landmark grid: more landmarks on bigger tiles, each scaled to its cell
+      const cols = Math.max(1, Math.min(3, Math.round(w / CELL)));
+      const rows = Math.max(1, Math.min(3, Math.round(d / CELL)));
+      const cw = w / cols;
+      const cd = d / rows;
+      const sc = Math.min(cw, cd) * 0.8;
+      let top = BASE_H;
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++) {
+          const m = kit.make(r.id);
+          m.scale.setScalar(sc);
+          m.position.set(-w / 2 + cw * (i + 0.5), BASE_H, -d / 2 + cd * (j + 0.5));
+          group.add(m);
+          top = Math.max(top, new THREE.Box3().setFromObject(m).max.y);
+        }
+      group.scale.y = reduced ? 1 : 0.001;
+      scene.add(group);
       const label = document.createElement("div");
       const share = r.value / total;
       label.className = "city-label";
@@ -115,7 +135,7 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
       (label.lastChild as HTMLElement).textContent = `${r.valueLabel} · ${r.shareLabel}`;
       label.style.display = "none";
       ov.appendChild(label);
-      return { id: r.id, mesh, base, label, lift: 0, target: 0, grow: reduced ? 1 : -k * 0.06, share, lw: 0, lh: 0 };
+      return { id: r.id, group, slab, top, base, label, lift: 0, target: 0, grow: reduced ? 1 : -k * 0.06, share, lw: 0, lh: 0 };
     });
 
     const ray = new THREE.Raycaster();
@@ -126,8 +146,9 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
       const r = renderer.domElement.getBoundingClientRect();
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
-      const hit = ray.intersectObjects(blocks.map((b) => b.mesh))[0];
-      return (hit?.object.userData.id as string | undefined) ?? null;
+      let o: THREE.Object3D | null = ray.intersectObjects(blocks.map((b) => b.group), true)[0]?.object ?? null;
+      while (o && o.userData.id === undefined) o = o.parent;
+      return (o?.userData.id as string | undefined) ?? null;
     };
     const onMove = (e: PointerEvent) => {
       hover = pick(e);
@@ -163,10 +184,11 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
         const g = Math.max(0, b.grow);
         const eased = 1 - Math.pow(1 - g, 3);
         const sel = selectedRef.current === b.id;
-        b.target = sel ? 0.8 : hover === b.id ? 0.3 : 0;
+        b.target = sel ? 0.6 : hover === b.id ? 0.22 : 0;
         b.lift += (b.target - b.lift) * 0.15;
-        b.mesh.scale.y = Math.max(0.001, eased * (1 + b.lift));
-        const mat = b.mesh.material as THREE.MeshStandardMaterial;
+        b.group.scale.y = Math.max(0.001, eased);
+        b.group.position.y = b.lift;
+        const mat = b.slab.material as THREE.MeshStandardMaterial;
         const want = sel ? GOLD : hover === b.id ? b.base.clone().lerp(new THREE.Color("#ffffff"), 0.25) : b.base;
         mat.color.lerp(want, 0.2);
       }
@@ -176,7 +198,7 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
         const active = selectedRef.current === b.id || hover === b.id;
         const g = Math.max(0, b.grow);
         const eased = 1 - Math.pow(1 - g, 3);
-        v.set(b.mesh.position.x, BASE_H * (1 + b.lift) * eased + 0.15, b.mesh.position.z).project(camera);
+        v.set(b.group.position.x, b.top * eased + b.lift + 0.12, b.group.position.z).project(camera);
         const x = ((v.x + 1) / 2) * W;
         const y = ((1 - v.y) / 2) * height;
         let show = v.z < 1 && g > 0.6 && (active || b.share >= 0.025);
@@ -216,12 +238,15 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointerup", onUp);
       renderer.domElement.removeEventListener("pointerleave", onLeave);
-      scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
-          o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
-        }
-      });
+      for (const b of blocks) {
+        b.slab.geometry.dispose();
+        (b.slab.material as THREE.Material).dispose();
+      }
+      kit.dispose();
+      plate.geometry.dispose();
+      (plate.material as THREE.Material).dispose();
+      ground.geometry.dispose();
+      (ground.material as THREE.Material).dispose();
       renderer.dispose();
       el.removeChild(renderer.domElement);
       ov.replaceChildren();
