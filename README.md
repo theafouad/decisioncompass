@@ -50,7 +50,7 @@ docker run -p 3000:3000 -v dc-data:/data --env-file .env.local decision-compass
 ```
 
 * `output: "standalone"`, security headers, non-root container, `HEALTHCHECK` on **`/api/health`** (`?deep` adds dataset counts).
-* Datasets are stored as JSON files under `DATA_DIR` (default `$DATA_ROOT/datasets`; mount a volume). On Vercel the default is `/tmp`, which is per-instance and not persistent. Starter pack is imported on first start; due datasets are re-imported every 5 minutes in-process, or call `POST /api/datasets/refresh-due` with `Authorization: Bearer $CRON_SECRET` from an external scheduler (serverless hosts).
+* Datasets are stored as JSON files under `DATA_DIR` (default `$DATA_ROOT/datasets`; mount a volume). On Vercel the default is `/tmp`, which is per-instance and not persistent — set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to store datasets, the user knowledge base and uploads in Supabase instead (schema in `supabase/migrations/`; `/api/health` reports `storageBackend`). Starter pack is imported on first start; due datasets are re-imported every 5 minutes in-process, or call `POST /api/datasets/refresh-due` with `Authorization: Bearer $CRON_SECRET` from an external scheduler (serverless hosts).
 * Set `DATA_ADMIN_TOKEN` to require a token for adding / updating / deleting data. Link imports block private and cloud-metadata addresses (SSRF) unless `ALLOW_PRIVATE_IMPORTS=1` (for on-prem sources).
 * Outbound hosts needed: `fred.stlouisfed.org`, `api.worldbank.org`, `open.er-api.com` (+ any link you import). Without them the app falls back to bundled snapshots.
 * All variables are documented in `.env.example`.
