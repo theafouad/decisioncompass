@@ -116,7 +116,7 @@ function Head({ title, value, share, shareOf, gdp, prev, lang }: { title: string
     <div key={title} className="tab-panel space-y-4">
       <h2 className="text-lg font-bold leading-snug">{title}</h2>
       <div>
-        <div className="text-[34px] font-bold leading-none tracking-tight">{bn(value, lang, 0)}</div>
+        <div className="text-[28px] font-bold leading-none tracking-tight sm:text-[34px]">{bn(value, lang, 0)}</div>
         <div className="mt-1 text-xs text-muted">{A("مشروع موازنة 2027/2026", "Draft budget FY2026/27")}</div>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">

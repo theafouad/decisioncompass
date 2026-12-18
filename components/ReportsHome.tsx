@@ -19,7 +19,11 @@ export function ReportsHome({ lang }: { lang: Locale }) {
   const router = useRouter();
   const [saved, setSaved] = useState<Report[]>([]);
   const [topic, setTopic] = useState("");
-  useEffect(() => setSaved(loadReports()), []);
+  // saved reports live in localStorage: read them after mount (deferred so the first paint matches the server render)
+  useEffect(() => {
+    const t = setTimeout(() => setSaved(loadReports()), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const go = (tp: string) => router.push(`/${lang}/reports/custom#topic=${encodeURIComponent(tp)}`);
 
@@ -84,7 +88,7 @@ export function ReportsHome({ lang }: { lang: Locale }) {
         <h2 className="mb-3 text-[15px] font-bold text-navy">{A("لوحات تفاعلية مرتبطة", "Related interactive dashboards")}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {TEMPLATES.filter((t) => t.kind === "dashboard").map((t) => (
-            <Link key={t.id} href={`/${lang}/${t.href}`} className="card group flex items-center gap-4 p-4 transition hover:border-brand">
+            <Link key={t.id} href={`/${lang}/${t.href}`} className="card group flex min-w-0 items-center gap-4 p-4 transition hover:border-brand">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-lg text-brand transition group-hover:bg-navy group-hover:text-gold-bright">{t.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold group-hover:text-brand">{t.title[lang]}</span>

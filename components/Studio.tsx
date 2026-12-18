@@ -121,40 +121,45 @@ export function Studio({ template, lang }: { template: string; lang: Locale }) {
   const [toast, setToast] = useState<string | null>(null);
   const variant = useRef<Record<string, number>>({});
 
-  // load or create
+  // load or create (deferred out of the effect body; the timeout is cleared if the effect re-runs)
   useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-    const params = new URLSearchParams(hash.includes("=") ? hash : "");
-    const id = hash && !hash.includes("=") ? hash : params.get("id");
-    if (id) {
-      const r = getReport(id);
-      if (r) setReport(r);
-      else setMissing(true);
-      return;
-    }
-    if (template === "custom") {
-      const topic = params.get("topic");
-      if (!topic) {
-        setMissing(true);
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+
+    function load() {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const params = new URLSearchParams(hash.includes("=") ? hash : "");
+      const id = hash && !hash.includes("=") ? hash : params.get("id");
+      if (id) {
+        const r = getReport(id);
+        if (r) setReport(r);
+        else setMissing(true);
         return;
       }
-      setBusy("build");
-      fetch("/api/custom-report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ topic, lang }) })
-        .then((r) => r.json())
-        .then((j) => {
-          saveReport(j.report);
-          window.history.replaceState(null, "", `#${j.report.id}`);
-          setReport(j.report);
-        })
-        .finally(() => setBusy(null));
-      return;
+      if (template === "custom") {
+        const topic = params.get("topic");
+        if (!topic) {
+          setMissing(true);
+          return;
+        }
+        setBusy("build");
+        fetch("/api/custom-report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ topic, lang }) })
+          .then((r) => r.json())
+          .then((j) => {
+            saveReport(j.report);
+            window.history.replaceState(null, "", `#${j.report.id}`);
+            setReport(j.report);
+          })
+          .finally(() => setBusy(null));
+        return;
+      }
+      if (hasBuilder(template)) {
+        const r = buildReport(template, lang);
+        saveReport(r);
+        window.history.replaceState(null, "", `#${r.id}`);
+        setReport(r);
+      } else setMissing(true);
     }
-    if (hasBuilder(template)) {
-      const r = buildReport(template, lang);
-      saveReport(r);
-      window.history.replaceState(null, "", `#${r.id}`);
-      setReport(r);
-    } else setMissing(true);
   }, [template, lang]);
 
   const commit = useCallback((r: Report) => {
@@ -194,6 +199,10 @@ export function Studio({ template, lang }: { template: string; lang: Locale }) {
       const j = (await res.json()) as { text: string; mode: string; cites?: Section["cites"]; message?: string };
       if (j.mode === "unavailable") {
         flash(j.message ?? t.needsAi);
+        return;
+      }
+      if (j.text.trim() === text.trim()) {
+        flash(lang === "ar" ? "لم يتغير النص: هذا الجزء مختصر بالفعل." : "No change: this text is already concise.");
         return;
       }
       const mode = j.mode === "ai" ? "ai" : "local";
@@ -343,7 +352,8 @@ function ReportView(p: {
     };
   }, [menu]);
 
-  const fileBase = report.title.slice(0, 60);
+  // ASCII file names: some browsers drop non-Latin names and save the file as "download"
+  const fileBase = `DecisionCompass-${report.template === "custom" ? "brief" : report.template}-${report.lang}-${report.updatedAt.slice(0, 10)}`;
   const numbers = new Map<string, number>();
   let n = 0;
   for (const s of report.sections) if (s.key !== "summary") numbers.set(s.id, ++n);

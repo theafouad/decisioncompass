@@ -69,97 +69,100 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.num {
-  font-variant-numeric: tabular-nums;
-}
+/* Shared component classes live in the components layer so Tailwind utilities on an element can override them. */
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(15 27 45 / 0.04);
-}
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgb(15 27 45 / 0.04);
+  }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 10px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  color: var(--ink);
-  transition: background 0.15s, border-color 0.15s;
-  cursor: pointer;
-}
-.btn:hover {
-  background: #f3f6f8;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
-}
-.btn-primary:hover {
-  background: var(--brand-ink);
-}
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-}
-.btn-sm {
-  padding: 0.25rem 0.55rem;
-  font-size: 0.78rem;
-  border-radius: 8px;
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 10px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: var(--ink);
+    transition: background 0.15s, border-color 0.15s;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: #f3f6f8;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--brand-ink);
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
 
-.input {
-  width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  padding: 0.55rem 0.8rem;
-  background: #fff;
-  font-size: 0.92rem;
-}
-.input:focus {
-  outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent);
-  border-color: var(--brand);
-}
+  .input {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem;
+    background: #fff;
+    font-size: 0.92rem;
+  }
+  .input:focus {
+    outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent);
+    border-color: var(--brand);
+  }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border-radius: 999px;
-  padding: 0.12rem 0.55rem;
-  font-size: 0.72rem;
-  font-weight: 500;
-  border: 1px solid var(--line);
-  background: #f7f9fa;
-  color: var(--muted);
-  white-space: nowrap;
-}
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    background: #f7f9fa;
+    color: var(--muted);
+    white-space: nowrap;
+  }
 
-.status-good {
-  color: var(--good-ink);
-  background: #e8f7ea;
-  border-color: #bfe6c5;
-}
-.status-warning {
-  color: var(--warning-ink);
-  background: #fff6e0;
-  border-color: #f6dc9a;
-}
-.status-critical {
-  color: var(--critical-ink);
-  background: #fdeaea;
-  border-color: #f4c0c0;
+  .status-good {
+    color: var(--good-ink);
+    background: #e8f7ea;
+    border-color: #bfe6c5;
+  }
+  .status-warning {
+    color: var(--warning-ink);
+    background: #fff6e0;
+    border-color: #f6dc9a;
+  }
+  .status-critical {
+    color: var(--critical-ink);
+    background: #fdeaea;
+    border-color: #f4c0c0;
+  }
 }
 
 input[type="range"] {

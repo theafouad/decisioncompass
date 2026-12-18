@@ -132,7 +132,7 @@ export function OilDashboard({ lang }: { lang: Locale }) {
         <div className="min-w-0 space-y-6">
           <div className={`card flex flex-wrap items-center gap-3 p-4 ${overall === "critical" ? "border-[#f4c0c0] bg-[#fff8f8]" : overall === "warning" ? "border-[#f6dc9a] bg-[#fffbf0]" : ""}`}>
             <StatusChip level={overall} lang={lang} />
-            <p className="flex-1 text-sm leading-relaxed">
+            <p className="min-w-[15rem] flex-1 text-sm leading-relaxed">
               {A(
                 `عند ${num(brent, lang, 0)} دولاراً تبلغ التكلفة الإضافية المحتملة ${bn(m.cost, lang, 0)} (${pct(m.costGDP, lang, 2)} من الناتج)، ويحتاج دعم المواد البترولية إلى ${bn(m.petroleumNeed, lang, 0)} مقابل ${bn(m.petroleumAllocation, lang, 1)} مدرجة، ليصل العجز الكلي إلى ${pct(m.overallDeficitGDP, lang)}.`,
                 `At $${num(brent, lang, 0)} the potential extra cost is ${bn(m.cost, lang, 0)} (${pct(m.costGDP, lang, 2)} of GDP); the petroleum subsidy would need ${bn(m.petroleumNeed, lang, 0)} vs ${bn(m.petroleumAllocation, lang, 1)} budgeted, taking the overall deficit to ${pct(m.overallDeficitGDP, lang)}.`,

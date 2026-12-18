@@ -10,6 +10,19 @@ const splitSentences = (p: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+/** Keep roughly the first 60% of comma-separated clauses of each sentence. */
+function trimClauses(para: string, lang: Locale) {
+  const sep = lang === "ar" ? "،" : ", ";
+  return splitSentences(para)
+    .map((sn) => {
+      const parts = sn.split(sep);
+      if (parts.length < 2) return sn;
+      const kept = parts.slice(0, Math.ceil(parts.length * 0.6)).join(sep).trim();
+      return /[.!?؟]$/.test(kept) ? kept : kept + ".";
+    })
+    .join(" ");
+}
+
 export function shorten(text: string, lang: Locale): string {
   const paras = text.split(/\n{2,}/);
   return paras
@@ -32,8 +45,9 @@ export function shorten(text: string, lang: Locale): string {
         return parts.length > 2 ? parts.slice(0, Math.ceil(parts.length / 2)).join(lang === "ar" ? "،" : ", ") + "." : para;
       }
       const first = ss[0];
-      const numeric = ss.slice(1).find((s) => /\d/.test(s));
-      return [first, numeric].filter(Boolean).join(" ");
+      const numeric = ss.slice(2).find((s) => /\d/.test(s));
+      const out = [first, numeric].filter(Boolean).join(" ");
+      return out.length < para.length * 0.9 ? out : trimClauses(para, lang);
     })
     .join("\n\n");
 }

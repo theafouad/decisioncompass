@@ -58,7 +58,7 @@ export function Ask({ lang }: { lang: Locale }) {
         </form>
         <div className="mt-3 flex flex-wrap gap-2">
           {EXAMPLES[lang].map((e) => (
-            <button key={e} className="chip hover:border-brand hover:text-brand" onClick={() => ask(e)}>
+            <button key={e} className="chip max-w-full whitespace-normal text-start leading-snug hover:border-brand hover:text-brand" onClick={() => ask(e)}>
               {e}
             </button>
           ))}

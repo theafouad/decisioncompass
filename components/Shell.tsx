@@ -68,11 +68,11 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
     <div className="flex min-h-screen flex-col">
       <LiveTicker lang={lang} />
       <header className="no-print sticky top-0 z-30 border-b border-white/[0.06] bg-navy text-white shadow-[0_6px_20px_-12px_rgb(4_14_30/0.6)]">
-        <div className="mx-auto flex h-16 max-w-[1760px] items-center gap-6 px-4 lg:px-8">
-          <Link href={`/${lang}`} className="flex items-center gap-3" onClick={() => setOpen(false)}>
-            <Logo size={42} />
-            <span className="flex flex-col leading-tight">
-              <span className="whitespace-nowrap text-[18px] font-bold tracking-tight">{d.appName}</span>
+        <div className="mx-auto flex h-16 max-w-[1760px] items-center gap-3 px-3 sm:px-4 lg:gap-6 lg:px-8">
+          <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3" onClick={() => setOpen(false)}>
+            <Logo size={40} />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-[16px] font-bold tracking-tight sm:text-[18px]">{d.appName}</span>
               <span className="hidden whitespace-nowrap text-[10.5px] font-medium text-gold-bright/90 sm:block">{A("وزارة المالية", "Ministry of Finance")}</span>
             </span>
           </Link>
@@ -126,7 +126,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
             })}
           </nav>
 
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               onClick={() => setSearch(true)}
               className="hidden h-9 w-[220px] items-center gap-2 rounded-lg bg-white/[0.08] px-3 text-[13px] text-white/55 ring-1 ring-white/10 transition hover:bg-white/[0.12] hover:text-white/80 md:flex xl:w-[260px]"

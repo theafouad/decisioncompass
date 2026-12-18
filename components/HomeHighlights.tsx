@@ -38,7 +38,7 @@ export function HomeHeadline({ lang }: { lang: Locale }) {
               {A("، مع خام برنت عند ", ", with Brent at ")}
               <b className="num text-ink">{num(brent.value, lang, 1)}</b>
               {A(" دولاراً للبرميل (", " USD/bbl (")}
-              <span className="num" style={{ color: brent.vsRef > 0 ? TONE.critical : TONE.good }}>
+              <span className="num" style={{ color: brent.vsRef > 0 ? TONE.good : TONE.critical }}>
                 {brent.vsRef > 0 ? "▲" : "▼"} {num(Math.abs(brent.vsRef), lang, 1)}%
               </span>
               {A(" عن افتراض الموازنة)", " vs the budget assumption)")}

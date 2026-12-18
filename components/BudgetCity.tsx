@@ -44,7 +44,7 @@ export function BudgetCity({ items, selected, onSelect, lang, height = 540 }: { 
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     renderer.setSize(width(), height);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.display = "block";

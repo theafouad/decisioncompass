@@ -11,9 +11,8 @@ import type { Locale } from "@/lib/i18n";
 import { useLiveMarket } from "@/lib/live-client";
 import { ingestAlerts, registerNavigator } from "@/lib/notify-client";
 
-const TONE: Record<Level, string> = { good: "text-[#5ee08a]", warning: "text-[#ffc861]", critical: "text-[#ff8a8a]" };
 
-type Item = { id: string; name: string; value: string; delta: string; up: boolean; level: Level };
+type Item = { id: string; name: string; value: string; delta: string; up: boolean | null; level: Level };
 
 /** Live strip under the header. Also runs the alert engine on every fresh reading. */
 export function LiveTicker({ lang }: { lang: Locale }) {
@@ -57,7 +56,7 @@ export function LiveTicker({ lang }: { lang: Locale }) {
     name: A("الضغط المقدّر على العجز", "Est. pressure on deficit"),
     value: A(`${num(f.total / 1000, lang, 0)} مليار جنيه`, `EGP ${num(f.total / 1000, lang, 0)}bn`),
     delta: `${num(f.gdpPct, lang, 2)}% ${A("من الناتج", "of GDP")}`,
-    up: f.total >= 0,
+    up: null, // a level, not a change: no arrow
     level: f.level,
   });
 
@@ -75,9 +74,13 @@ export function LiveTicker({ lang }: { lang: Locale }) {
             <span key={it.value} className="num flash rounded px-0.5 font-semibold text-white">
               {it.value}
             </span>
-            <span className={`num font-semibold ${TONE[it.level]}`}>
-              <span aria-hidden>{it.up ? "▲" : "▼"}</span> {it.delta.replace(/^[+\u2212-]/, "")}
-            </span>
+            {it.up === null ? (
+              <span className="num text-white/55">{it.delta}</span>
+            ) : (
+              <span className={`num font-semibold ${it.up ? "text-[#5ee08a]" : "text-[#ff8a8a]"}`}>
+                <span aria-hidden>{it.up ? "▲" : "▼"}</span> {it.delta.replace(/^[+\u2212-]/, "")}
+              </span>
+            )}
           </Link>
         ))}
       </div>

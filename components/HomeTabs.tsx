@@ -50,7 +50,10 @@ export function HomeTabs({ lang, overview, reports }: { lang: Locale; overview: 
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => go(t.id)}
+              onClick={(e) => {
+                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+                go(t.id);
+              }}
               className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-[13.5px] font-bold transition ${
                 tab === t.id ? "bg-navy text-white" : "text-muted hover:bg-white hover:text-ink"
               }`}

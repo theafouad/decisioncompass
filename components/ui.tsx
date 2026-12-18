@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 
 export type Level = "good" | "warning" | "critical";
 
-const STATUS_ICON: Record<Level, string> = { good: "✓", warning: "!", critical: "▲" };
+const STATUS_ICON: Record<Level, string> = { good: "✓", warning: "!", critical: "‼" };
 const STATUS_LABEL: Record<Level, { ar: string; en: string }> = {
   good: { ar: "ضمن الحدود", en: "Within range" },
   warning: { ar: "تحذير", en: "Warning" },
@@ -56,7 +56,7 @@ export function Kpi({
         <div className="text-[13px] font-medium leading-snug text-muted">{label}</div>
         {level && level !== "good" && <StatusChip level={level} lang={lang} />}
       </div>
-      <div className="text-[26px] font-bold leading-none tracking-tight text-ink">{value}</div>
+      <div className="text-[20px] font-bold leading-tight tracking-tight text-ink sm:text-[26px] sm:leading-none">{value}</div>
       {sub && <div className="text-xs leading-relaxed text-muted">{sub}</div>}
       {children}
     </div>

@@ -166,7 +166,7 @@ const BADGE: Record<Exclude<Cat, "all">, string> = {
 export const LVL: Record<Level, { ar: string; en: string; mark: string; cls: string }> = {
   good: { ar: "طبيعي", en: "Normal", mark: "●", cls: "status-good border" },
   warning: { ar: "تحذير", en: "Warning", mark: "!", cls: "status-warning border" },
-  critical: { ar: "حرج", en: "Critical", mark: "▲", cls: "status-critical border" },
+  critical: { ar: "حرج", en: "Critical", mark: "‼", cls: "status-critical border" },
 };
 
 function Delta({ v, rate, lang }: { v: number | null; rate: boolean; lang: Locale }) {

@@ -50,7 +50,7 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
       <LiveBadge lang={lang} />
       <div className={`card flex flex-wrap items-center gap-3 p-4 ${overall === "critical" ? "border-[#f4c0c0] bg-[#fff8f8]" : overall === "warning" ? "border-[#f6dc9a] bg-[#fffbf0]" : ""}`}>
         <StatusChip level={overall} lang={lang} label={A(overall === "critical" ? "إنذار: حرج" : overall === "warning" ? "إنذار: تحذير" : "لا إنذار", overall === "critical" ? "Alert: critical" : overall === "warning" ? "Alert: warning" : "No alert")} />
-        <p className="flex-1 text-sm">
+        <p className="min-w-[15rem] flex-1 text-sm leading-relaxed">
           {A(
             `في السيناريو المختار ترتفع فاتورة الفوائد بمقدار ${bn(m.delta, lang, 0)} إلى ${bn(m.interest, lang, 0)}، وتبلغ ${pct(m.interestToRevenue, lang)} من الإيرادات.`,
             `In the selected scenario the interest bill changes by ${bn(m.delta, lang, 0)} to ${bn(m.interest, lang, 0)}, or ${pct(m.interestToRevenue, lang)} of revenue.`,
@@ -193,7 +193,7 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
                         const sel = Math.abs(y - yieldAvg) < 0.5 && Math.abs(f - fx) < 1;
                         return (
                           <td key={f} className={`rounded-md border p-2 status-${lv} ${sel ? "ring-2 ring-ink" : ""}`} title={`${y}% × ${f}`}>
-                            <span aria-hidden className="me-1">{lv === "critical" ? "▲" : lv === "warning" ? "!" : "✓"}</span>
+                            <span aria-hidden className="me-1">{lv === "critical" ? "‼" : lv === "warning" ? "!" : "✓"}</span>
                             {num(r, lang, 1)}%
                           </td>
                         );
