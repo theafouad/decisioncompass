@@ -2,116 +2,97 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
 import { LiveTicker } from "./LiveTicker";
 import { NotificationBell, Toasts } from "./Notifications";
 import { Icon, type IconName } from "./icons";
+
+function Logo() {
+  return (
+    <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden className="shrink-0">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="var(--gold-bright)" strokeWidth="2" />
+      <path d="M20 6 L24 20 L20 34 L16 20 Z" fill="var(--gold-bright)" />
+      <path d="M20 6 L24 20 L20 20 Z" fill="#fff" />
+      <circle cx="20" cy="20" r="2.2" fill="var(--navy)" />
+    </svg>
+  );
+}
 
 export function Shell({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   const d = getDict(lang);
   const pathname = usePathname() ?? `/${lang}`;
   const rest = pathname.replace(/^\/(ar|en)/, "");
   const other: Locale = lang === "ar" ? "en" : "ar";
-  const [ai, setAi] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((j) => setAi(Boolean(j.ai)))
-      .catch(() => setAi(false));
-  }, []);
 
   const nav: { key: IconName; href: string; label: string }[] = [
     { key: "overview", href: "", label: d.nav.overview },
-    { key: "reports", href: "/reports", label: d.nav.reports },
+    { key: "markets", href: "/markets", label: d.nav.markets },
     { key: "interest", href: "/dashboards/interest", label: d.nav.interest },
     { key: "oil", href: "/dashboards/oil", label: d.nav.oil },
-    { key: "alerts", href: "/alerts", label: d.nav.alerts },
-    { key: "markets", href: "/markets", label: d.nav.markets },
+    { key: "reports", href: "/reports", label: d.nav.reports },
     { key: "library", href: "/library", label: d.nav.library },
     { key: "ask", href: "/ask", label: d.nav.ask },
+    { key: "alerts", href: "/alerts", label: d.nav.alerts },
   ];
-
   const isActive = (href: string) => (href === "" ? rest === "" || rest === "/" : rest.startsWith(href));
 
   return (
-    <div className="flex min-h-screen">
-      <aside
-        className={`no-print fixed inset-y-0 start-0 z-30 w-64 shrink-0 border-e border-line bg-[#0b2f38] text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          open ? "translate-x-0" : lang === "ar" ? "translate-x-full" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex h-full flex-col">
-          <div className="px-5 pb-5 pt-6">
-            <Link href={`/${lang}`} className="flex items-center gap-3" onClick={() => setOpen(false)}>
-              <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden>
-                <circle cx="20" cy="20" r="18" fill="none" stroke="#d9b45f" strokeWidth="2" />
-                <path d="M20 6 L24 20 L20 34 L16 20 Z" fill="#d9b45f" />
-                <path d="M20 6 L24 20 L20 20 Z" fill="#fff" />
-                <circle cx="20" cy="20" r="2.2" fill="#0b2f38" />
-              </svg>
-              <div>
-                <div className="text-lg font-bold leading-tight">{d.appName}</div>
-                <div className="text-[11px] leading-tight text-white/60">{d.tagline}</div>
-              </div>
+    <div className="flex min-h-screen flex-col">
+      <header className="no-print sticky top-0 z-30 bg-navy text-white shadow-[0_1px_0_rgb(255_255_255/0.06)]">
+        <div className="flex h-14 items-center gap-4 px-4 lg:px-8">
+          <Link href={`/${lang}`} className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+            <Logo />
+            <span className="text-[15px] font-bold tracking-tight">{d.appName}</span>
+          </Link>
+          <nav className="hidden h-full items-stretch xl:flex" aria-label={d.sections}>
+            {nav.map((n) => (
+              <Link
+                key={n.key}
+                href={`/${lang}${n.href}`}
+                aria-current={isActive(n.href) ? "page" : undefined}
+                className={`group relative flex items-center gap-1.5 px-3 text-[13px] transition ${
+                  isActive(n.href) ? "font-semibold text-white" : "text-white/65 hover:text-white"
+                }`}
+              >
+                <Icon name={n.key} size={15} />
+                {n.label}
+                {isActive(n.href) && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t bg-gold-bright" aria-hidden />}
+              </Link>
+            ))}
+          </nav>
+          <div className="ms-auto flex items-center gap-1.5">
+            <NotificationBell lang={lang} />
+            <Link href={`/${other}${rest}`} className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white" hrefLang={other}>
+              {d.switchLang}
             </Link>
+            <button className="rounded-lg p-2 text-white/80 hover:bg-white/10 xl:hidden" onClick={() => setOpen((o) => !o)} aria-label="menu" aria-expanded={open}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
           </div>
-          <nav className="flex-1 space-y-0.5 px-3">
+        </div>
+        {open && (
+          <nav className="grid grid-cols-2 gap-1 border-t border-white/10 px-4 py-3 sm:grid-cols-4 xl:hidden">
             {nav.map((n) => (
               <Link
                 key={n.key}
                 href={`/${lang}${n.href}`}
                 onClick={() => setOpen(false)}
-                className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
-                  isActive(n.href) ? "bg-white/12 font-semibold text-white" : "text-white/75 hover:bg-white/6 hover:text-white"
-                }`}
+                className={`group flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm ${isActive(n.href) ? "bg-white/12 font-semibold" : "text-white/75 hover:bg-white/8"}`}
               >
-                <Icon name={n.key} size={18} />
-                <span>{n.label}</span>
+                <Icon name={n.key} size={16} /> {n.label}
               </Link>
             ))}
           </nav>
-          <div className="space-y-3 px-5 pb-6 text-[11px] leading-relaxed text-white/55">
-            <div className="flex items-center gap-2">
-              <span className={`inline-block h-2 w-2 rounded-full ${ai ? "bg-emerald-400" : "bg-amber-400"}`} aria-hidden />
-              <span>
-                {ai === null
-                  ? d.loading
-                  : ai
-                    ? lang === "ar"
-                      ? "الذكاء الاصطناعي: مفعّل"
-                      : "AI: enabled"
-                    : lang === "ar"
-                      ? "وضع محلي (بدون مفتاح ذكاء اصطناعي)"
-                      : "Local mode (no AI key)"}
-              </span>
-            </div>
-            <p>{d.ministry}</p>
-          </div>
-        </div>
-      </aside>
-      {open && <button aria-label="close" className="no-print fixed inset-0 z-20 bg-black/30 lg:hidden" onClick={() => setOpen(false)} />}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-white/85 px-4 py-3 backdrop-blur lg:px-8">
-          <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setOpen(true)} aria-label="menu">
-            ☰
-          </button>
-          <div className="text-sm text-muted">{d.ministry}</div>
-          <div className="ms-auto flex items-center gap-2">
-            <NotificationBell lang={lang} />
-            <Link href={`/${other}${rest}`} className="btn btn-sm" hrefLang={other}>
-              {d.switchLang}
-            </Link>
-          </div>
-        </header>
-        <LiveTicker lang={lang} />
-        <main className="print-page mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
-        <footer className="no-print border-t border-line px-8 py-4 text-xs text-faint">{d.disclaimer}</footer>
-        <Toasts lang={lang} />
-      </div>
+        )}
+      </header>
+      <LiveTicker lang={lang} />
+      <main className="print-page mx-auto w-full max-w-[1760px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+      <footer className="no-print px-4 pb-6 text-center text-[11px] text-faint lg:px-8">{d.disclaimer}</footer>
+      <Toasts lang={lang} />
     </div>
   );
 }

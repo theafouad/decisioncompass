@@ -51,7 +51,7 @@ function blockHtml(b: Block): string {
     case "p":
       return `<p>${esc(b.text)}</p>`;
     case "callout":
-      return `<p style="background:#f3f6f8;border-inline-start:4px solid #0e4d5c;padding:8px 12px">${esc(b.text)}</p>`;
+      return `<p style="background:#f3f6f8;border-inline-start:4px solid #17407a;padding:8px 12px">${esc(b.text)}</p>`;
     case "bullets":
       return `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
     case "table":
@@ -85,7 +85,7 @@ export function reportToWordHtml(r: Report) {
     .join("");
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(
     r.title,
-  )}</title><style>body{font-family:'Simplified Arabic','Arial';direction:${dir};font-size:13pt;line-height:1.7}h1{color:#0e4d5c}h2{color:#0e4d5c;border-bottom:1px solid #ccc}</style></head><body dir="${dir}"><h1>${esc(
+  )}</title><style>body{font-family:'Simplified Arabic','Arial';direction:${dir};font-size:13pt;line-height:1.7}h1{color:#17407a}h2{color:#17407a;border-bottom:1px solid #ccc}</style></head><body dir="${dir}"><h1>${esc(
     r.title,
   )}</h1><p><i>${esc(r.subtitle)}</i></p>${body}</body></html>`;
 }

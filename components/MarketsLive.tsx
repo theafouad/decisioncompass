@@ -31,7 +31,7 @@ export function MarketsLive({ lang }: { lang: Locale }) {
                     {s.unit[lang]} · {s.live ? A("مباشر", "Live") : A("لقطة", "Snapshot")}
                   </div>
                 </div>
-                <StatusChip level={levelOf(s, lp.value)} lang={lang} />
+                {levelOf(s, lp.value) !== "good" && <StatusChip level={levelOf(s, lp.value)} lang={lang} />}
               </div>
               <div className="mb-4 grid grid-cols-3 gap-3 text-center">
                 <Stat
@@ -43,7 +43,8 @@ export function MarketsLive({ lang }: { lang: Locale }) {
               </div>
               <Chart
                 lang={lang}
-                height={200}
+                height={220}
+                showTitle={false}
                 spec={{
                   kind: "line",
                   title: s.name[lang],
@@ -69,7 +70,7 @@ export function MarketsLive({ lang }: { lang: Locale }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-bg px-2 py-2">
+    <div className="rounded-xl bg-bg px-2 py-2.5">
       <div className="num text-lg font-bold">{value}</div>
       <div className="text-[11px] leading-tight text-muted">{label}</div>
     </div>

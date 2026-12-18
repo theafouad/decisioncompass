@@ -57,7 +57,7 @@ export function AnalyticsPanel({ lang, initial }: { lang: Locale; initial?: stri
 
   return (
     <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-      <aside className="card h-fit space-y-5 p-5 lg:sticky lg:top-24">
+      <aside className="card h-fit space-y-5 p-5 lg:sticky lg:top-32">
         <div className="flex items-center gap-2 text-sm font-semibold">
           <Icon name="spark" className="text-[var(--gold)]" /> {A("التحليل الذكي", "Smart analysis")}
         </div>

@@ -27,7 +27,7 @@ export function NotificationBell({ lang }: { lang: Locale }) {
     <div className="relative">
       <button
         type="button"
-        className="btn btn-sm relative"
+        className="relative rounded-lg p-2 text-white/80 transition hover:bg-white/10 hover:text-white"
         aria-label={A(`التنبيهات، ${unread} غير مقروءة`, `Notifications, ${unread} unread`)}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
@@ -44,7 +44,7 @@ export function NotificationBell({ lang }: { lang: Locale }) {
       {open && (
         <>
           <button aria-label={A("إغلاق", "Close")} className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
-          <div className="card absolute end-0 z-40 mt-2 w-[380px] max-w-[92vw] overflow-hidden p-0 shadow-xl">
+          <div className="card absolute end-0 z-40 mt-2 text-ink w-[380px] max-w-[92vw] overflow-hidden p-0 shadow-xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <span className="text-sm font-semibold">{A("التنبيهات", "Notifications")}</span>
               {unread > 0 && (

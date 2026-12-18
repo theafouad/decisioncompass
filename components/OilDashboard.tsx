@@ -16,8 +16,11 @@ import { level, OIL_BASE, OIL_THRESHOLDS as TH, oilModel } from "@/lib/models";
 export function OilDashboard({ lang }: { lang: Locale }) {
   const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
   const brentS = useSeries("brent");
-  const fytd = avgSince(brentS, "2026-07-01");
   const lp = latest(brentS);
+  // Before the first month of the fiscal year is published, fall back to the latest reading.
+  const fyRaw = avgSince(brentS, "2026-07-01");
+  const hasFy = Number.isFinite(fyRaw);
+  const fytd = hasFy ? fyRaw : lp.value;
 
   const [brent, setBrent] = useState(Math.round(fytd));
   const [fx, setFx] = useState(ASSUMPTIONS.egpUsd);
@@ -39,7 +42,7 @@ export function OilDashboard({ lang }: { lang: Locale }) {
       <LiveBadge lang={lang} />
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Kpi lang={lang} label={A("برنت — آخر قراءة", "Brent — latest")} value={`$${num(lp.value, lang)}`} sub={`${monthLabel(lp.date, lang)} · ${signed(lp.value - ASSUMPTIONS.brent, lang)} ${A("عن الافتراض", "vs assumption")}`} level={lp.value >= 90 ? "critical" : lp.value >= 82.5 ? "warning" : "good"} />
-        <Kpi lang={lang} label={A("متوسط العام المالي حتى الآن", "Fiscal-year-to-date average")} value={`$${num(fytd, lang)}`} sub={A("يوليو 2026 حتى آخر شهر متاح", "Jul 2026 to latest month")} />
+        <Kpi lang={lang} label={A("متوسط العام المالي حتى الآن", "Fiscal-year-to-date average")} value={hasFy ? `$${num(fytd, lang)}` : "—"} sub={hasFy ? A("يوليو 2026 حتى آخر شهر متاح", "Jul 2026 to latest month") : A("لا بيانات شهرية بعد لهذا العام المالي", "No monthly data yet for this fiscal year")} />
         <Kpi lang={lang} label={A("افتراض الموازنة", "Budget assumption")} value={`$${ASSUMPTIONS.brent}`} sub={A(`سعر صرف ${ASSUMPTIONS.egpUsd} جنيهاً`, `EGP ${ASSUMPTIONS.egpUsd}/USD`)} />
         <Kpi lang={lang} label={A("مخصص دعم المواد البترولية", "Petroleum subsidy allocation")} value={bn(SUBSIDIES.petroleum[4], lang)} sub={A(`مقابل ${bn(SUBSIDIES.petroleum[3], lang, 0)} في 2026/2025`, `vs ${bn(SUBSIDIES.petroleum[3], lang, 0)} in FY25/26`)} />
       </div>

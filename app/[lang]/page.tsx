@@ -4,11 +4,9 @@ import { Chart } from "@/components/charts";
 import { HomeTabs, TopAlerts } from "@/components/HomeTabs";
 import { Card, CiteList, Kpi } from "@/components/ui";
 import { BUDGET, FY, INTEREST, SENSITIVITY } from "@/lib/data/budget";
-import { MARKET } from "@/lib/data/market";
-import { bn, fyLabel, num, pct } from "@/lib/format";
+import { bn, fyLabel, pct } from "@/lib/format";
 import { isLocale } from "@/lib/i18n";
 import { TEMPLATES } from "@/lib/reports/templates";
-import kbStats from "@/data/kb-stats.json";
 
 export default async function Overview({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -16,8 +14,6 @@ export default async function Overview({ params }: { params: Promise<{ lang: str
   const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
   const i = 4;
   const intRev = (BUDGET.interest[i] / BUDGET.revenues[i]) * 100;
-  const docs = Object.keys(kbStats).length;
-  const pages = Object.values(kbStats as Record<string, { kept: number }>).reduce((a, v) => a + v.kept, 0);
 
   const overview = (
     <div className="space-y-6">
@@ -29,9 +25,9 @@ export default async function Overview({ params }: { params: Promise<{ lang: str
         <Kpi lang={lang} label={A("الفائض الأولي", "Primary surplus")} value={pct(BUDGET.ratios.primarySurplusGDP[i], lang)} sub={bn(BUDGET.primarySurplus[i], lang, 0)} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.6fr]">
         <TopAlerts lang={lang} />
-        <Card title={A("عبء الفوائد", "Interest burden")}>
+        <Card>
           <Chart
             lang={lang}
             height={230}
@@ -73,11 +69,6 @@ export default async function Overview({ params }: { params: Promise<{ lang: str
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Kpi lang={lang} label={A("وثائق في قاعدة المعرفة", "Documents in knowledge base")} value={num(docs, lang, 0)} sub={A(`${num(pages, lang, 0)} صفحة مفهرسة + مقتطفات محققة`, `${num(pages, lang, 0)} indexed pages + verified excerpts`)} />
-        <Kpi lang={lang} label={A("سلاسل بيانات السوق", "Market data series")} value={num(MARKET.length, lang, 0)} sub={A("شهرية — صندوق النقد والاحتياطي الفيدرالي (FRED)", "Monthly — IMF & Federal Reserve (FRED)")} />
-        <Kpi lang={lang} label={A("حساسيات رسمية مدمجة", "Official sensitivities built in")} value={num(6, lang, 0)} sub={A("الفائدة، الصرف، النمو/الضرائب، السويس، التحوط، العجز", "Rates, FX, growth/tax, Suez, hedging, deficit")} />
-      </div>
     </div>
   );
 
