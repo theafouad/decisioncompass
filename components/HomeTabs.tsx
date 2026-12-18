@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { evaluateAlerts, fiscalPressure, latestPoint } from "@/lib/alerts";
-import { levelOf } from "@/lib/data/market";
-import { num, signed } from "@/lib/format";
+import { evaluateAlerts } from "@/lib/alerts";
 import type { Locale } from "@/lib/i18n";
 import { useLiveMarket } from "@/lib/live-client";
 import { AnalyticsPanel } from "./AnalyticsPanel";
-import { Sparkline } from "./charts";
+import { IndicatorTable, MarketHighlights } from "./IndicatorTable";
 import { CompassHero } from "./CompassHero";
 import { DataHub } from "./DataHub";
 import { Icon, type IconName } from "./icons";
@@ -48,7 +46,7 @@ export function HomeTabs({ lang, overview }: { lang: Locale; overview: React.Rea
   return (
     <div className="space-y-6">
       <CompassHero lang={lang} onGo={go} />
-      <div ref={barRef} className="sticky top-14 z-20 -mx-4 scroll-mt-20 border-b border-line bg-bg/90 px-4 backdrop-blur lg:-mx-8 lg:px-8">
+      <div ref={barRef} className="sticky top-16 z-20 -mx-4 scroll-mt-20 border-b border-line bg-bg/90 px-4 backdrop-blur lg:-mx-8 lg:px-8">
         <div role="tablist" aria-label={A("أقسام لوحة القيادة", "Dashboard sections")} className="flex gap-1 overflow-x-auto sm:gap-4">
           {items.map((t) => (
             <button
@@ -85,60 +83,10 @@ export function HomeTabs({ lang, overview }: { lang: Locale; overview: React.Rea
 }
 
 function LiveTiles({ lang }: { lang: Locale }) {
-  const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
-  const m = useLiveMarket();
-  const f = fiscalPressure(m);
-  const fx = m.local.find((l) => l.id === "egpusd");
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        <div className="card flex flex-col gap-2 border-s-4 border-s-gold p-5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-semibold">{A("الضغط على العجز", "Pressure on deficit")}</span>
-            {f.level !== "good" && <StatusChip level={f.level} lang={lang} />}
-          </div>
-          <div key={f.total} className="num flash w-fit rounded text-3xl font-bold">
-            {A(`${num(f.total / 1000, lang, 0)} مليار`, `EGP ${num(f.total / 1000, lang, 0)}bn`)}
-          </div>
-          <div className="text-xs text-muted">{A(`${num(f.gdpPct, lang, 2)}٪ من الناتج · عجز محتمل ${num(f.deficitGDP, lang, 1)}٪`, `${num(f.gdpPct, lang, 2)}% of GDP · possible deficit ${num(f.deficitGDP, lang, 1)}%`)}</div>
-        </div>
-        <div className="card flex flex-col gap-2 p-5">
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-semibold">{A("الدولار مقابل الجنيه", "USD/EGP")}</span>
-            {fx?.value != null && fx.value >= fx.thresholds.warning && <StatusChip level={fx.value >= fx.thresholds.critical ? "critical" : "warning"} lang={lang} />}
-          </div>
-          <div key={fx?.value ?? "na"} className="num flash w-fit rounded text-3xl font-bold">
-            {fx?.value != null ? num(fx.value, lang, 2) : "—"}
-          </div>
-          <div className="text-xs text-muted">{fx?.value != null ? A(`افتراض الموازنة 47 · ${fx.date}`, `Budget assumption 47 · ${fx.date}`) : A("المصدر لا يستجيب الآن", "Source not responding")}</div>
-        </div>
-        {m.series.map((s) => {
-          const lp = latestPoint(s);
-          const ref = s.reference!.value;
-          const isRate = s.unit.en === "%";
-          return (
-            <Link key={s.id} href={`/${lang}/markets`} className="card group flex flex-col gap-1 p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-[13px] font-medium text-muted">{s.name[lang]}</span>
-                {levelOf(s, lp.value) !== "good" && <StatusChip level={levelOf(s, lp.value)} lang={lang} />}
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span key={lp.value} className="num flash rounded text-[28px] font-bold leading-tight text-ink">
-                  {num(lp.value, lang, 2)}
-                  {isRate ? "%" : ""}
-                </span>
-                <span className={`num text-xs font-semibold ${lp.value >= ref ? "text-[var(--critical-ink)]" : "text-[var(--good-ink)]"}`}>
-                  {lp.value >= ref ? "▲" : "▼"} {isRate ? `${signed(lp.value - ref, lang, 2)} ${A("نقطة", "pp")}` : `${signed(((lp.value - ref) / ref) * 100, lang, 1)}%`}
-                </span>
-              </div>
-              <div className="text-[11px] text-faint">{A("مقابل افتراض الموازنة (الخط المتقطع)", "vs budget assumption (dashed line)")}</div>
-              <div className="mt-2">
-                <Sparkline values={s.points.slice(-24).map((p) => p.value)} refValue={ref} fluid />
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+    <div className="space-y-5">
+      <MarketHighlights lang={lang} />
+      <IndicatorTable lang={lang} />
     </div>
   );
 }

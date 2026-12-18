@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n";
 import { deleteReport, loadReports } from "@/lib/reports/store";
 import { TEMPLATES } from "@/lib/reports/templates";
 import type { Report } from "@/lib/reports/types";
+import { Logo } from "./Logo";
 
 const SUGGEST = {
   ar: ["المخاطر المالية المرتبطة بالتغيرات المناخية", "إيرادات قناة السويس والتوترات الجيوسياسية", "الإيرادات الضريبية ومستهدفات 2027/2026", "دعم الكهرباء والطاقة"],
@@ -49,28 +50,54 @@ export function ReportsHome({ lang }: { lang: Locale }) {
       </section>
 
       <section>
-        <h2 className="mb-3 text-[15px] font-semibold">{A("القوالب التحليلية", "Analytical templates")}</h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {TEMPLATES.map((t) => (
-            <Link
-              key={t.id}
-              href={`/${lang}/${t.kind === "dashboard" ? t.href : `reports/${t.id}`}`}
-              className="card group flex flex-col gap-3 p-5 transition hover:border-brand hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-soft text-lg text-brand">{t.icon}</span>
-                <span className="chip">{t.kind === "dashboard" ? A("لوحة مؤشرات تفاعلية", "Interactive dashboard") : A("تقرير قابل للتحرير", "Editable report")}</span>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-[18px] font-bold text-navy">{A("التقارير التحليلية", "Analytical reports")}</h2>
+            <p className="text-[13px] text-muted">{A("مستندات جاهزة للعرض على متخذي القرار، مبنية على أحدث البيانات مع ذكر المصادر.", "Decision-ready documents built on the latest data, fully sourced.")}</p>
+          </div>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {TEMPLATES.filter((t) => t.kind === "report").map((t, k) => (
+            <Link key={t.id} href={`/${lang}/reports/${t.id}`} className="doc-card group">
+              <div className="flex items-center justify-between bg-navy px-5 py-3 text-white">
+                <span className="flex items-center gap-2 text-[12px] font-semibold">
+                  <Logo size={22} /> {A("وزارة المالية", "Ministry of Finance")}
+                </span>
+                <span className="num text-[11px] text-gold-bright">{String(k + 1).padStart(2, "0")}</span>
               </div>
-              <div className="font-semibold leading-relaxed group-hover:text-brand">{t.title[lang]}</div>
-              <div className="text-sm leading-relaxed text-muted">{t.desc[lang]}</div>
-              <div className="mt-auto pt-1 text-sm font-medium text-brand">{t.kind === "dashboard" ? A("افتح ←", "Open →") : A("أنشئ ←", "Create →")}</div>
+              <div className="h-[3px] bg-gold" aria-hidden />
+              <div className="flex flex-1 flex-col gap-2 p-5">
+                <span className="text-[11px] font-bold text-gold-ink">{A("تقرير تحليلي", "Analytical report")}</span>
+                <h3 className="text-[16px] font-bold leading-relaxed text-navy">{t.title[lang]}</h3>
+                <p className="text-[13px] leading-relaxed text-muted">{t.desc[lang]}</p>
+                <div className="mt-auto flex items-center justify-between pt-3 text-[13px]">
+                  <span className="text-faint">{A("PDF · Word · Markdown", "PDF · Word · Markdown")}</span>
+                  <span className="font-semibold text-brand transition group-hover:translate-x-[-2px]">{A("فتح التقرير ←", "Open report →")}</span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="mb-3 text-[15px] font-semibold">{A("تقاريري المحفوظة", "My saved reports")}</h2>
+        <h2 className="mb-3 text-[15px] font-bold text-navy">{A("لوحات تفاعلية مرتبطة", "Related interactive dashboards")}</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {TEMPLATES.filter((t) => t.kind === "dashboard").map((t) => (
+            <Link key={t.id} href={`/${lang}/${t.href}`} className="card group flex items-center gap-4 p-4 transition hover:border-brand">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-lg text-brand transition group-hover:bg-navy group-hover:text-gold-bright">{t.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold group-hover:text-brand">{t.title[lang]}</span>
+                <span className="block truncate text-[12.5px] text-muted">{t.desc[lang]}</span>
+              </span>
+              <span className="text-brand">{lang === "ar" ? "←" : "→"}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-[15px] font-bold text-navy">{A("تقاريري المحفوظة", "My saved reports")}</h2>
         {saved.length === 0 ? (
           <div className="card p-6 text-sm text-muted">{A("لا توجد تقارير محفوظة بعد. تُحفظ التقارير تلقائياً في هذا المتصفح.", "No saved reports yet. Reports autosave in this browser.")}</div>
         ) : (

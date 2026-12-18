@@ -23,7 +23,7 @@ export function MarketsLive({ lang }: { lang: Locale }) {
           const ref = s.reference!;
           const dev = ((lp.value - ref.value) / ref.value) * 100;
           return (
-            <div key={s.id} className="card p-5">
+            <div key={s.id} id={`ind-${s.id}`} className="card scroll-mt-24 p-5">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[15px] font-semibold">{s.name[lang]}</h2>

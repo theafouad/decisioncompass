@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { IndicatorTable, MarketHighlights } from "@/components/IndicatorTable";
 import { MarketsLive } from "@/components/MarketsLive";
 import { Card, PageHeader } from "@/components/ui";
 import { PLANNED_DATASETS } from "@/lib/data/sources";
@@ -12,14 +13,15 @@ export default async function Markets({ params }: { params: Promise<{ lang: stri
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={A("مرصد الأسواق", "Markets monitor")}
-        title={A("مرصد الأسواق والسلع العالمية", "Global markets & commodities monitor")}
-        desc={A(
-          "متابعة مباشرة (تتجدد تلقائياً) للمتغيرات العالمية الأكثر تأثيراً على الموازنة، مع مقارنة كل مؤشر بمستواه عند إعداد الموازنة وتصنيف حالة الإنذار.",
-          "Live, auto-refreshing tracking of the global variables that matter most for the budget, each compared with its level at budget preparation and classified by alert status.",
-        )}
+        eyebrow={A("الأسواق", "Markets")}
+        title={A("أسعار المؤشرات المؤثرة على الموازنة اليوم", "Today's budget-relevant market prices")}
+        desc={A("مرتبة ومقارنة بافتراضات الموازنة، وتتجدد تلقائياً.", "Ranked and compared with budget assumptions; refreshes automatically.")}
       />
 
+      <MarketHighlights lang={lang} />
+      <IndicatorTable lang={lang} />
+
+      <h2 className="pt-2 text-[18px] font-bold text-navy">{A("تفاصيل كل مؤشر", "Indicator details")}</h2>
       <MarketsLive lang={lang} />
 
       <Card title={A("مصادر البيانات وحالة الربط", "Data sources and connection status")}>

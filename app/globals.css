@@ -385,3 +385,217 @@ table.data td {
 .city-label span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .city-label.is-active { background: var(--navy); color: #fff; z-index: 2; }
 .city-label.is-active span { color: rgb(255 255 255 / 0.75); }
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.menu-pop {
+  animation: menu-pop 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top;
+}
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop {
+    animation: none;
+  }
+}
+
+/* ── Report document ── */
+.report-paper {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgb(11 35 70 / 0.04), 0 24px 60px -32px rgb(11 35 70 / 0.28);
+}
+.report-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  color: #fff;
+  background: linear-gradient(110deg, var(--navy) 0%, var(--navy-2) 100%);
+  border-bottom: 3px solid var(--gold);
+}
+@media (min-width: 640px) {
+  .report-mast {
+    padding: 1.25rem 3rem;
+  }
+}
+.sec-num {
+  flex-shrink: 0;
+  min-width: 2.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+  padding-top: 0.55rem;
+  border-top: 2px solid var(--gold);
+}
+.doc-body {
+  font-size: 15px;
+  color: #1c2a40;
+}
+.doc-body > * + * {
+  margin-top: 0.9rem;
+}
+.doc-body p {
+  line-height: 2;
+}
+.doc-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.doc-list li {
+  position: relative;
+  padding-inline-start: 1.4rem;
+  line-height: 1.9;
+}
+.doc-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.2rem;
+  top: 0.8em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.exec-box {
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  background: linear-gradient(180deg, #f7f9fd, #f2f5fb);
+  border: 1px solid #dde5f1;
+  border-inline-start: 4px solid var(--gold);
+}
+.doc-callout {
+  border-radius: 10px;
+  padding: 0.85rem 1.1rem;
+  font-size: 14px;
+  line-height: 1.9;
+  border-inline-start: 3px solid var(--brand);
+  background: #f4f7fc;
+}
+.callout-good {
+  border-color: var(--good);
+  background: #effaf1;
+}
+.callout-warning {
+  border-color: var(--warning);
+  background: #fff8e8;
+}
+.callout-critical {
+  border-color: var(--critical);
+  background: #fdf0f0;
+}
+.doc-figure {
+  margin-top: 1.4rem !important;
+  margin-bottom: 0.4rem;
+  break-inside: avoid;
+}
+.doc-figure figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+}
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.doc-table th {
+  text-align: start;
+  font-weight: 700;
+  color: var(--navy);
+  padding: 0.6rem 0.8rem;
+  border-top: 2px solid var(--navy);
+  border-bottom: 1px solid var(--navy);
+  background: #f6f8fc;
+  white-space: nowrap;
+}
+.doc-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.doc-table td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+.doc-table tbody tr:nth-child(even) td {
+  background: #fbfcfe;
+}
+.doc-table tbody tr:last-child td {
+  border-bottom: 2px solid var(--navy);
+}
+.report-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 3rem;
+  font-size: 11px;
+  color: var(--faint);
+  border-top: 1px solid var(--line);
+  background: #fafbfd;
+}
+.report-paper.is-editing {
+  outline: 2px dashed color-mix(in srgb, var(--gold) 45%, transparent);
+  outline-offset: 6px;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  .report-paper {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none !important;
+  }
+  .report-mast,
+  .sec-num,
+  .exec-box,
+  .doc-table th,
+  .doc-callout {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .report-paper section {
+    break-inside: auto;
+  }
+  .report-paper h2 {
+    break-after: avoid;
+  }
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(11 35 70 / 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.doc-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: 0 18px 40px -24px rgb(11 35 70 / 0.35);
+}
