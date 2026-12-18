@@ -36,3 +36,9 @@ export function ago(iso: string | null, nowMs: number, lang: "ar" | "en") {
   if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour");
   return rtf.format(-Math.round(s / 86400), "day");
 }
+
+const never = () => () => {};
+/** Today's date (ISO, browser time). Empty string while prerendering on the server. */
+export function useToday() {
+  return useSyncExternalStore(never, () => new Date().toISOString().slice(0, 10), () => "");
+}

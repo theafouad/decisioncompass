@@ -6,8 +6,9 @@ import { Chart } from "./charts";
 import { Slider } from "./InterestDashboard";
 import { CiteList, Kpi, StatusChip } from "./ui";
 import { ASSUMPTIONS, SENSITIVITY, SUBSIDIES } from "@/lib/data/budget";
-import { avgSince } from "@/lib/data/market";
-import { latest, useSeries } from "@/lib/live-client";
+import { fyToDate } from "@/lib/data/market";
+import { useToday } from "@/lib/clock";
+import { latest, useLiveMarket, useSeries } from "@/lib/live-client";
 import { LiveBadge } from "./LiveBadge";
 import { bn, monthLabel, num, pct, signed } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -17,20 +18,36 @@ export function OilDashboard({ lang }: { lang: Locale }) {
   const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
   const brentS = useSeries("brent");
   const lp = latest(brentS);
-  // Before the first month of the fiscal year is published, fall back to the latest reading.
-  const fyRaw = avgSince(brentS, "2026-07-01");
-  const hasFy = Number.isFinite(fyRaw);
-  const fytd = hasFy ? fyRaw : lp.value;
+  const fy = fyToDate(brentS, useToday());
+  const hasFy = Number.isFinite(fy.value);
+  // Defaults track the current data (FY-to-date Brent, today's USD/EGP) until the user moves a slider.
+  const fytd = hasFy ? fy.value : lp.value;
+  const liveFx = useLiveMarket().local.find((l) => l.id === "egpusd")?.value ?? null;
+  const fyLabel = monthLabel(fy.from, lang);
 
-  const [brent, setBrent] = useState(Math.round(fytd));
-  const [fx, setFx] = useState(ASSUMPTIONS.egpUsd);
+  const [brentSet, setBrent] = useState<number | null>(null);
+  const [fxSet, setFx] = useState<number | null>(null);
   const [k, setK] = useState(ASSUMPTIONS.oilCostPerUsd / 1000);
   const [pass, setPass] = useState(0);
   const [hedge, setHedge] = useState(0);
+  const [floor, setFloor] = useState(SENSITIVITY.hedge2526.low);
   const [cap, setCap] = useState(SENSITIVITY.hedge2526.high);
+  const brent = brentSet ?? Math.round(fytd);
+  const fx = fxSet ?? (liveFx != null ? Math.round(liveFx * 2) / 2 : ASSUMPTIONS.egpUsd);
+  const reset = (mode: "current" | "budget") => {
+    setBrent(mode === "budget" ? ASSUMPTIONS.brent : null);
+    setFx(mode === "budget" ? ASSUMPTIONS.egpUsd : null);
+    setK(ASSUMPTIONS.oilCostPerUsd / 1000);
+    setPass(0);
+    setHedge(0);
+    setFloor(SENSITIVITY.hedge2526.low);
+    setCap(SENSITIVITY.hedge2526.high);
+  };
+  const isCurrent = brentSet === null && fxSet === null && pass === 0 && hedge === 0 && k === ASSUMPTIONS.oilCostPerUsd / 1000;
+  const isBudget = brent === ASSUMPTIONS.brent && fx === ASSUMPTIONS.egpUsd && brentSet !== null && pass === 0 && hedge === 0 && k === ASSUMPTIONS.oilCostPerUsd / 1000;
 
-  const inp = { ...OIL_BASE, brent, egpUsd: fx, costPerUsd: k * 1000, fuelPassThrough: pass / 100, hedgeShare: hedge / 100, hedgeCap: cap };
-  const m = useMemo(() => oilModel(inp), [brent, fx, k, pass, hedge, cap]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inp = { ...OIL_BASE, brent, egpUsd: fx, costPerUsd: k * 1000, fuelPassThrough: pass / 100, hedgeShare: hedge / 100, hedgeFloor: Math.min(floor, cap), hedgeCap: Math.max(floor, cap) };
+  const m = useMemo(() => oilModel(inp), [brent, fx, k, pass, hedge, floor, cap]); // eslint-disable-line react-hooks/exhaustive-deps
   const lvCost = level(m.cost, TH.costBn);
   const lvDef = level(m.overallDeficitGDP, TH.overallDeficitGDP);
   const overall = [lvCost, lvDef].includes("critical") ? "critical" : [lvCost, lvDef].includes("warning") ? "warning" : "good";
@@ -42,20 +59,74 @@ export function OilDashboard({ lang }: { lang: Locale }) {
       <LiveBadge lang={lang} />
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Kpi lang={lang} label={A("برنت — آخر قراءة", "Brent — latest")} value={`$${num(lp.value, lang)}`} sub={`${monthLabel(lp.date, lang)} · ${signed(lp.value - ASSUMPTIONS.brent, lang)} ${A("عن الافتراض", "vs assumption")}`} level={lp.value >= 90 ? "critical" : lp.value >= 82.5 ? "warning" : "good"} />
-        <Kpi lang={lang} label={A("متوسط العام المالي حتى الآن", "Fiscal-year-to-date average")} value={hasFy ? `$${num(fytd, lang)}` : "—"} sub={hasFy ? A("يوليو 2026 حتى آخر شهر متاح", "Jul 2026 to latest month") : A("لا بيانات شهرية بعد لهذا العام المالي", "No monthly data yet for this fiscal year")} />
+        <Kpi lang={lang} label={A("متوسط العام المالي حتى الآن", "Fiscal-year-to-date average")} value={hasFy ? `$${num(fytd, lang)}` : "—"} sub={hasFy ? A(`من ${fyLabel} حتى آخر شهر متاح`, `${fyLabel} to latest month`) : A("لا بيانات شهرية بعد لهذا العام المالي", "No monthly data yet for this fiscal year")} />
         <Kpi lang={lang} label={A("افتراض الموازنة", "Budget assumption")} value={`$${ASSUMPTIONS.brent}`} sub={A(`سعر صرف ${ASSUMPTIONS.egpUsd} جنيهاً`, `EGP ${ASSUMPTIONS.egpUsd}/USD`)} />
         <Kpi lang={lang} label={A("مخصص دعم المواد البترولية", "Petroleum subsidy allocation")} value={bn(SUBSIDIES.petroleum[4], lang)} sub={A(`مقابل ${bn(SUBSIDIES.petroleum[3], lang, 0)} في 2026/2025`, `vs ${bn(SUBSIDIES.petroleum[3], lang, 0)} in FY25/26`)} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <section className="card space-y-5 p-5 lg:sticky lg:top-20 lg:self-start">
-          <h2 className="text-[15px] font-semibold">{A("افتراضات السيناريو", "Scenario inputs")}</h2>
-          <Slider label={A("متوسط سعر برنت للعام المالي", "FY average Brent price")} hint={A("الافتراضي = متوسط العام المالي حتى الآن", "Default = fiscal-year-to-date average")} value={brent} min={50} max={150} step={1} onChange={setBrent} display={`$${num(brent, lang, 0)}`} />
-          <Slider label={A("سعر الصرف (جنيه/دولار)", "Exchange rate (EGP/USD)")} value={fx} min={40} max={70} step={0.5} onChange={setFx} display={num(fx, lang)} />
-          <Slider label={A("تكلفة كل دولار زيادة (مليار جنيه)", "Cost per +$1/bbl (EGP bn)")} hint={A("تقدير صحفي 4.5 — يُستبدل بالحساسية الرسمية عند توفرها", "Press estimate 4.5 — replace with the official sensitivity when available")} value={k} min={2} max={8} step={0.1} onChange={setK} display={num(k, lang)} />
-          <Slider label={A("نسبة التمرير لأسعار الوقود", "Fuel price pass-through")} hint={A("عبر لجنة التسعير التلقائي", "Via the automatic pricing committee")} value={pass} min={0} max={100} step={5} onChange={setPass} display={pct(pass, lang, 0)} />
-          <Slider label={A("نسبة الاحتياجات المغطاة بالتحوط", "Share of needs hedged")} hint={A("غطت الوزارة ~50% في 2026/2025", "MoF hedged ~50% in FY25/26")} value={hedge} min={0} max={80} step={5} onChange={setHedge} display={pct(hedge, lang, 0)} />
-          {hedge > 0 && <Slider label={A("سقف التحوط (دولار)", "Hedge cap (USD)")} value={cap} min={75} max={120} step={0.5} onChange={setCap} display={`$${num(cap, lang)}`} />}
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold">{A("افتراضات السيناريو", "Scenario inputs")}</h2>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button className={`chip cursor-pointer ${isCurrent ? "border-brand text-brand" : "hover:border-brand"}`} onClick={() => reset("current")}>
+              {A("الوضع الحالي", "Current market")}
+            </button>
+            <button className={`chip cursor-pointer ${isBudget ? "border-brand text-brand" : "hover:border-brand"}`} onClick={() => reset("budget")}>
+              {A("افتراضات الموازنة", "Budget assumptions")}
+            </button>
+          </div>
+          <Slider
+            label={A("متوسط سعر برنت للعام المالي", "FY average Brent price")}
+            hint={
+              brentSet === null
+                ? hasFy
+                  ? A(`متوسط فعلي منذ ${fyLabel} (يتحدث تلقائياً) · الموازنة 75$`, `Actual average since ${fyLabel} (auto-updates) · budget $75`)
+                  : A("آخر سعر متاح (يتحدث تلقائياً) · الموازنة 75$", "Latest price (auto-updates) · budget $75")
+                : hasFy
+                  ? A(`قيمة يدوية · المتوسط الفعلي ${num(fytd, lang, 1)}$`, `Manual · actual average $${num(fytd, lang, 1)}`)
+                  : A(`قيمة يدوية · آخر سعر ${num(fytd, lang, 1)}$`, `Manual · latest price $${num(fytd, lang, 1)}`)
+            }
+            value={brent}
+            min={50}
+            max={150}
+            step={1}
+            onChange={setBrent}
+            display={`$${num(brent, lang, 0)}`}
+          />
+          <Slider
+            label={A("سعر الصرف (جنيه/دولار)", "Exchange rate (EGP/USD)")}
+            hint={
+              fxSet === null && liveFx != null
+                ? A(`السعر الحالي (يتحدث تلقائياً) · الموازنة ${ASSUMPTIONS.egpUsd}`, `Today's rate (auto-updates) · budget ${ASSUMPTIONS.egpUsd}`)
+                : A(`افتراض الموازنة ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · الحالي ${num(liveFx, lang, 2)}` : ""}`, `Budget assumption ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · today ${num(liveFx, lang, 2)}` : ""}`)
+            }
+            value={fx}
+            min={40}
+            max={70}
+            step={0.5}
+            onChange={setFx}
+            display={num(fx, lang, 1)}
+          />
+          <Slider label={A("تكلفة كل دولار زيادة (مليار جنيه)", "Cost per +$1/bbl (EGP bn)")} hint={A("تقدير صحفي 4.5 عند سعر صرف 47 — يُستبدل بالحساسية الرسمية عند نشرها", "Press estimate 4.5 at EGP 47 — replace with the official sensitivity once published")} value={k} min={2} max={8} step={0.1} onChange={setK} display={num(k, lang, 1)} />
+          <Slider label={A("نسبة التمرير لأسعار الوقود", "Fuel price pass-through")} hint={A("الجزء من الزيادة الذي يتحمله المستهلك عبر لجنة التسعير التلقائي", "Share of the increase passed to consumers via the automatic pricing committee")} value={pass} min={0} max={100} step={5} onChange={setPass} display={pct(pass, lang, 0)} />
+          <Slider
+            label={A("نسبة الاحتياجات المغطاة بالتحوط", "Share of needs hedged")}
+            hint={A("تحوط 2026/2025 (≈50% بين 76.5 و96.5$) انتهى في يونيو 2026 — لا تحوط معلن للعام الحالي", "The FY25/26 hedge (~50% at $76.5–96.5) ended in June 2026 — none announced for this year")}
+            value={hedge}
+            min={0}
+            max={80}
+            step={5}
+            onChange={setHedge}
+            display={pct(hedge, lang, 0)}
+          />
+          {hedge > 0 && (
+            <>
+              <Slider label={A("حد أدنى لنطاق التحوط", "Hedge range: floor")} hint={A("تدفع الوزارة هذا السعر على الأقل للكمية المغطاة", "The covered volume costs at least this")} value={floor} min={50} max={110} step={0.5} onChange={setFloor} display={`$${num(floor, lang, 1)}`} />
+              <Slider label={A("حد أقصى لنطاق التحوط", "Hedge range: cap")} hint={A("لا تدفع الوزارة أكثر من هذا للكمية المغطاة", "The covered volume costs at most this")} value={cap} min={60} max={130} step={0.5} onChange={setCap} display={`$${num(cap, lang, 1)}`} />
+            </>
+          )}
         </section>
 
         <div className="min-w-0 space-y-6">

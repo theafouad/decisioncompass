@@ -46,7 +46,8 @@ export type OilInputs = {
   costPerUsd: number; // EGP mn per +$1/bbl at the budget exchange rate
   fuelPassThrough: number; // share of the price gap passed to consumers via the fuel pricing committee (0–1)
   hedgeShare: number; // share of needs hedged (0–1)
-  hedgeCap: number; // hedge ceiling USD/bbl
+  hedgeFloor: number; // hedge price range: lower bound USD/bbl
+  hedgeCap: number; // hedge price range: upper bound USD/bbl
 };
 
 export const OIL_BASE: OilInputs = {
@@ -55,15 +56,17 @@ export const OIL_BASE: OilInputs = {
   costPerUsd: ASSUMPTIONS.oilCostPerUsd,
   fuelPassThrough: 0,
   hedgeShare: 0,
+  hedgeFloor: SENSITIVITY.hedge2526.low,
   hedgeCap: SENSITIVITY.hedge2526.high,
 };
 
 export function oilModel(x: OilInputs) {
   const gap = x.brent - ASSUMPTIONS.brent;
   const fx = x.egpUsd / ASSUMPTIONS.egpUsd;
-  // hedged volume pays at most the cap; unhedged pays market
-  const effectiveGap =
-    (1 - x.hedgeShare) * gap + x.hedgeShare * (Math.min(x.brent, x.hedgeCap) - ASSUMPTIONS.brent);
+  // Hedged volume pays the market price kept inside the contracted range (FS p.90: $76.5–96.5 in FY25/26),
+  // so it is protected above the cap but does not benefit below the floor. Unhedged volume pays market.
+  const hedgedPrice = Math.min(Math.max(x.brent, x.hedgeFloor), x.hedgeCap);
+  const effectiveGap = (1 - x.hedgeShare) * gap + x.hedgeShare * (hedgedPrice - ASSUMPTIONS.brent);
   const gross = effectiveGap * x.costPerUsd * fx;
   // the dollar-denominated allocation itself is re-priced by the exchange rate
   const fxOnBase = (fx - 1) * SUBSIDIES.petroleum[i];

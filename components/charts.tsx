@@ -328,7 +328,8 @@ function Bars({ spec, lang, height }: { spec: ChartSpec; lang: "ar" | "en"; heig
                     {fmtVal(totals[i], lang, compactAxis)}
                   </text>
                 ) : (
-                  spec.series.map((s, j) => (
+                  // Bars too narrow for side-by-side numbers: label only the tallest; the tooltip and table carry the rest.
+                  spec.series.filter((s) => barW >= 34 || s.values[i] === Math.max(...spec.series.map((q) => q.values[i]))).slice(0, barW >= 34 ? k : 1).map((s) => [s, spec.series.indexOf(s)] as const).map(([s, j]) => (
                     <text key={s.name} x={gx + j * (barW + GAP) + barW / 2} y={y(s.values[i]) - 6} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="var(--ink)" className="num">
                       {fmtVal(s.values[i], lang, true)}
                     </text>

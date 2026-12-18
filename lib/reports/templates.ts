@@ -1,5 +1,5 @@
 import { ASSUMPTIONS, BUDGET, DEBT_TARGETS, FY, GDP_2627, INTEREST, MACRO, SENSITIVITY, SUBSIDIES, type Cite } from "../data/budget";
-import { MARKET, avgSince, changePct, lastPoint, levelOf, seriesById } from "../data/market";
+import { MARKET, changePct, fyToDate, lastPoint, levelOf, seriesById } from "../data/market";
 import { bn, fyLabel, monthLabel, num, pct, signed } from "../format";
 import type { L, Locale } from "../i18n";
 import { debtDynamics, interestModel, oilModel, OIL_BASE } from "../models";
@@ -216,7 +216,8 @@ function globalRates(c: Ctx): Section[] {
 function oilBudget(c: Ctx): Section[] {
   const s = seriesById("brent");
   const L = lastPoint(s);
-  const fytd = avgSince(s, "2026-07-01");
+  const fy = fyToDate(s, new Date().toISOString().slice(0, 10)); // reports are built in the browser
+  const fytd = Number.isFinite(fy.value) ? fy.value : L.value;
   const scen = [85, 95, 105, 120].map((p) => ({ p, r: oilModel({ ...OIL_BASE, brent: p }) }));
   const fytdR = oilModel({ ...OIL_BASE, brent: fytd });
   const suez = SENSITIVITY.suez;

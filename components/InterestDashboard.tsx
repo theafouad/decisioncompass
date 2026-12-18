@@ -6,7 +6,7 @@ import { Chart } from "./charts";
 import { CiteList, Kpi, StatusChip } from "./ui";
 import { ASSUMPTIONS, BUDGET, INTEREST, SENSITIVITY, DEBT_TARGETS } from "@/lib/data/budget";
 import { levelOf } from "@/lib/data/market";
-import { latest, useSeries } from "@/lib/live-client";
+import { latest, useLiveMarket, useSeries } from "@/lib/live-client";
 import { LiveBadge } from "./LiveBadge";
 import { bn, monthLabel, num, pct, signed } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -28,8 +28,11 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
   const lvExp = level(m.interestToExpenditure, TH.interestToExpenditure);
   const overall = [lvRev, lvDef, lvExp].includes("critical") ? "critical" : [lvRev, lvDef, lvExp].includes("warning") ? "warning" : "good";
 
+  const liveFx = useLiveMarket().local.find((l) => l.id === "egpusd")?.value ?? null;
+  const fxNow = liveFx != null ? Math.round(liveFx * 2) / 2 : null;
   const presets = [
-    { k: "base", label: A("الأساسي", "Baseline"), y: BASE_YIELD, fx: ASSUMPTIONS.egpUsd },
+    { k: "base", label: A("الأساسي (الموازنة)", "Baseline (budget)"), y: BASE_YIELD, fx: ASSUMPTIONS.egpUsd },
+    ...(fxNow != null && fxNow !== ASSUMPTIONS.egpUsd ? [{ k: "now", label: A(`سعر الصرف الحالي (${num(fxNow, lang, 1)})`, `Today's FX (${num(fxNow, lang, 1)})`), y: BASE_YIELD, fx: fxNow }] : []),
     { k: "fs", label: A("سيناريو البيان المالي (+1، +1 جنيه)", "FS scenario (+1pp, +1 EGP)"), y: BASE_YIELD + 1, fx: ASSUMPTIONS.egpUsd + 1 },
     { k: "tight", label: A("تشدد عالمي (+2، 52)", "Global tightening (+2pp, 52)"), y: BASE_YIELD + 2, fx: 52 },
     { k: "severe", label: A("صدمة حادة (+4، 58)", "Severe shock (+4pp, 58)"), y: BASE_YIELD + 4, fx: 58 },
@@ -73,7 +76,7 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
           />
           <Slider
             label={A("متوسط سعر الصرف (جنيه/دولار)", "Average exchange rate (EGP/USD)")}
-            hint={A(`افتراض الموازنة ${ASSUMPTIONS.egpUsd}`, `Budget assumption ${ASSUMPTIONS.egpUsd}`)}
+            hint={A(`افتراض الموازنة ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · السعر الحالي ${num(liveFx, lang, 2)}` : ""}`, `Budget assumption ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · today ${num(liveFx, lang, 2)}` : ""}`)}
             value={fx}
             min={40}
             max={70}
@@ -97,10 +100,11 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
               {presets.map((p) => (
                 <button
                   key={p.k}
-                  className={`chip cursor-pointer ${yieldAvg === p.y && fx === p.fx ? "border-brand text-brand" : "hover:border-brand"}`}
+                  className={`chip cursor-pointer ${yieldAvg === p.y && fx === p.fx && pass === 100 ? "border-brand text-brand" : "hover:border-brand"}`}
                   onClick={() => {
                     setYield(p.y);
                     setFx(p.fx);
+                    setPass(100);
                   }}
                 >
                   {p.label}
