@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+export async function call<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
   const headers = new Headers(init.headers);
   if (token()) headers.set("x-admin-token", token());
   const res = await fetch(path, { ...init, headers, cache: "no-store" });

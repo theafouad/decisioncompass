@@ -17,6 +17,7 @@ const dict = {
   nav: {
     overview: { ar: "الرئيسية", en: "Home" },
     budget: { ar: "خريطة الموازنة", en: "Budget map" },
+    data: { ar: "منصة البيانات", en: "Data platform" },
     reports: { ar: "التقارير", en: "Reports" },
     interest: { ar: "الفائدة والدين", en: "Rates & debt" },
     oil: { ar: "النفط والموازنة", en: "Oil & budget" },

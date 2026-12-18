@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle for Docker / any Node host (see Dockerfile).
   output: "standalone",
   poweredByHeader: false,
+  // Database drivers for the ETL engine load at runtime from node_modules (not bundled).
+  serverExternalPackages: ["pg", "mysql2", "mssql", "oracledb"],
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {

@@ -55,6 +55,12 @@ async function openSource(src: DatasetSource): Promise<{ stream: ReadableStream<
       await fs.access(full);
       return { stream: Readable.toWeb(createReadStream(full)) as ReadableStream<Uint8Array>, format: src.format ?? formatFromName(full) };
     }
+    case "etl": {
+      // Database pipeline: runs the extract/join/transform steps and streams the result as NDJSON.
+      const { executeForLoad, manualRuns } = await import("../etl/engine");
+      const { stream } = await executeForLoad(src.ref!, manualRuns.has(src.ref!) ? "manual" : "schedule");
+      return { stream, format: "ndjson" };
+    }
     default:
       throw new Error("This source cannot be re-read; upload the file again");
   }

@@ -63,6 +63,7 @@ docker run -p 3000:3000 -v dc-data:/data --env-file .env.local decision-compass
 * `lib/data/market.ts` — monthly snapshot from FRED (IMF primary commodity prices, Federal Reserve), used offline.
 * `lib/data/live.ts` — live fetch of the same FRED series plus daily Brent / 10Y / Fed Funds readings, and USD/EGP from ExchangeRate-API's free open endpoint. The server must be able to reach `fred.stlouisfed.org` and `open.er-api.com`; without them it falls back to the snapshot (USD/EGP shows as unavailable).
 * `lib/datasets/` — streaming parser, store, URL normalisation + SSRF guard, catalog and import service; `lib/analytics.ts` — the analytics engine.
+* `lib/etl/` — database ETL: connectors (PostgreSQL/Supabase, MySQL/MariaDB, SQL Server, Oracle thin mode, SQLite), a read-only SQL guard, AES-256-GCM password encryption (`ETL_SECRET`), the pipeline engine (extract from several databases → join on a key, optionally by day/month/year → transforms → load into a dataset that refreshes on schedule) and run history. UI at `/[lang]/data`. With Supabase, run `supabase/migrations/20261219000000_etl_documents.sql` first. Queries are SELECT-only, run in read-only transactions where supported, and should use a SELECT-only database user.
 * `lib/alerts.ts` — alert rules and fiscal-impact estimates; `lib/notify-client.ts` — notification history and preferences (stored in the browser).
 * `kar.pdf` in the PDF folder is unrelated and is not ingested.
 

@@ -38,6 +38,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
     { id: "home", label: d.nav.overview, href: "" },
     { id: "indicators", label: A("المؤشرات", "Indicators"), children: [leaves.markets, leaves.interest, leaves.oil, leaves.alerts] },
     { id: "budget", label: d.nav.budget, href: "/budget-map" },
+    { id: "data", label: d.nav.data, href: "/data" },
     { id: "reports", label: d.nav.reports, children: [leaves.reports, leaves.library, leaves.ask] },
   ];
   const isActive = (href: string) => (href === "" ? rest === "" || rest === "/" : rest.startsWith(href));
@@ -73,7 +74,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
             <Logo size={40} />
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate text-[16px] font-bold tracking-tight sm:text-[18px]">{d.appName}</span>
-              <span className="hidden whitespace-nowrap text-[10.5px] font-medium text-gold-bright/90 sm:block">{A("وزارة المالية", "Ministry of Finance")}</span>
+              <span className="hidden whitespace-nowrap text-[10.5px] font-medium text-gold-bright/90 sm:block">{A("وزارة المالية · منظومة دعم القرار", "Ministry of Finance · Decision support")}</span>
             </span>
           </Link>
 

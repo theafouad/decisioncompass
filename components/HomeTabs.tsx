@@ -4,7 +4,8 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/lib/i18n";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { IndicatorTable } from "./IndicatorTable";
-import { HomeHeadline, HomeHighlights } from "./HomeHighlights";
+import { HomeHighlights } from "./HomeHighlights";
+import { MinisterBrief } from "./MinisterBrief";
 import { DataHub } from "./DataHub";
 import { Icon, type IconName } from "./icons";
 
@@ -41,7 +42,7 @@ export function HomeTabs({ lang, overview, reports }: { lang: Locale; overview: 
 
   return (
     <div className="space-y-6">
-      <HomeHeadline lang={lang} />
+      <MinisterBrief lang={lang} />
       <HomeHighlights lang={lang} />
       <div ref={barRef} className="sticky top-16 z-20 -mx-4 scroll-mt-20 bg-bg/90 px-4 py-2 backdrop-blur lg:-mx-8 lg:px-8">
         <div role="tablist" aria-label={A("أقسام الصفحة الرئيسية", "Home sections")} className="no-scrollbar flex gap-1.5 overflow-x-auto">

@@ -31,6 +31,7 @@ export function SearchPalette({ lang, onClose }: { lang: Locale; onClose: () => 
     const pages: Hit[] = [
       { id: "home", group: P, label: d.nav.overview, hint: A("الملخص اللحظي والتنبيهات", "Live summary and alerts"), href: "", icon: "overview", kw: "home dashboard رئيسية" },
       { id: "budget", group: P, label: d.nav.budget, hint: A("الإنفاق حسب القطاع ثلاثي الأبعاد", "3D spending by sector"), href: "/budget-map", icon: "chart", kw: "budget map sectors موازنة قطاعات صحة تعليم" },
+      { id: "data", group: P, label: d.nav.data, hint: A("ربط قواعد البيانات وخطوط ETL", "Database connections and ETL pipelines"), href: "/data", icon: "database", kw: "etl database sql postgres mysql oracle قواعد بيانات ربط تكامل" },
       { id: "markets", group: P, label: d.nav.markets, hint: A("النفط والفائدة والعملات", "Oil, rates, FX"), href: "/markets", icon: "markets", kw: "markets brent oil dollar fx اسواق برنت دولار صرف" },
       { id: "interest", group: P, label: d.nav.interest, hint: A("سيناريوهات خدمة الدين", "Debt-service scenarios"), href: "/dashboards/interest", icon: "interest", kw: "interest debt rates فائدة دين" },
       { id: "oil", group: P, label: d.nav.oil, hint: A("سيناريوهات برنت والتحوط", "Brent and hedging scenarios"), href: "/dashboards/oil", icon: "oil", kw: "oil brent hedge نفط تحوط" },

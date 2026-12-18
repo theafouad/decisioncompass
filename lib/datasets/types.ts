@@ -2,11 +2,11 @@
 import type { L } from "../i18n";
 
 export type Format = "csv" | "tsv" | "json" | "ndjson";
-export type SourceKind = "upload" | "url" | "file" | "fred" | "worldbank";
+export type SourceKind = "upload" | "url" | "file" | "fred" | "worldbank" | "etl";
 
 export type DatasetSource = {
   kind: SourceKind;
-  /** url: the address as entered; file: path relative to IMPORT_DIR; fred/worldbank: the series code. */
+  /** url: the address as entered; file: path relative to IMPORT_DIR; fred/worldbank: the series code; etl: the pipeline id. */
   ref?: string;
   country?: string;
   format?: Format;

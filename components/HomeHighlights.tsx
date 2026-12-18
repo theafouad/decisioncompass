@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { evaluateAlerts, fiscalPressure } from "@/lib/alerts";
-import { ago, useNow } from "@/lib/clock";
 import type { Level } from "@/lib/data/market";
 import { num } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -11,52 +10,6 @@ import { HiCard, HiRow, LVL, useIndicatorRows } from "./IndicatorTable";
 import { Icon } from "./icons";
 
 const TONE: Record<Level, string> = { good: "#0f9d58", warning: "#d97706", critical: "#dc2626" };
-
-/** CoinMarketCap-style page heading: one title plus a single summary sentence. */
-export function HomeHeadline({ lang }: { lang: Locale }) {
-  const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
-  const m = useLiveMarket();
-  const now = useNow();
-  const f = fiscalPressure(m);
-  const rows = useIndicatorRows(lang);
-  const brent = rows.find((r) => r.id === "brent");
-  const state = { good: A("مستقر", "steady"), warning: A("تحت الضغط", "under pressure"), critical: A("ضغط مرتفع", "high pressure") }[f.level];
-
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-[24px] font-bold leading-tight tracking-tight text-ink md:text-[28px]">{A("مؤشرات المالية العامة اليوم", "Today's public-finance indicators")}</h1>
-        <p className="mt-2 max-w-4xl text-[14px] leading-relaxed text-muted">
-          {A("الضغط المقدّر على العجز من تحركات الأسواق ", "Market moves put an estimated ")}
-          <b className="num text-ink">{A(`${num(f.total / 1000, lang, 0)} مليار جنيه`, `EGP ${num(f.total / 1000, lang, 0)}bn`)}</b>
-          {A(" سنوياً (", " a year on the deficit (")}
-          <span className="num">{num(f.gdpPct, lang, 2)}%</span>
-          {A(" من الناتج)، والوضع العام ", " of GDP); overall the budget is ")}
-          <b style={{ color: TONE[f.level] }}>{state}</b>
-          {brent?.value != null && brent.vsRef != null && (
-            <>
-              {A("، مع خام برنت عند ", ", with Brent at ")}
-              <b className="num text-ink">{num(brent.value, lang, 1)}</b>
-              {A(" دولاراً للبرميل (", " USD/bbl (")}
-              <span className="num" style={{ color: brent.vsRef > 0 ? TONE.good : TONE.critical }}>
-                {brent.vsRef > 0 ? "▲" : "▼"} {num(Math.abs(brent.vsRef), lang, 1)}%
-              </span>
-              {A(" عن افتراض الموازنة)", " vs the budget assumption)")}
-            </>
-          )}
-          .{" "}
-          <Link href={`/${lang}/alerts`} className="font-semibold text-brand hover:underline">
-            {A("اقرأ المزيد", "Read more")}
-          </Link>
-        </p>
-      </div>
-      <span className="flex items-center gap-1.5 text-[12px] text-faint">
-        <span className={`live-dot ${m.liveCount ? "" : "off"}`} aria-hidden />
-        {m.liveCount ? A(`تحديث ${ago(m.fetchedAt, now, lang)}`, `Updated ${ago(m.fetchedAt, now, lang)}`) : A("جارٍ الاتصال", "Connecting")}
-      </span>
-    </div>
-  );
-}
 
 /** Four highlight cards: deficit pressure, compass gauge, movers, top alerts. */
 export function HomeHighlights({ lang }: { lang: Locale }) {

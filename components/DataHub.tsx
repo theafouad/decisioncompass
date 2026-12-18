@@ -231,17 +231,18 @@ export function DataHub({ lang, onAnalyse }: { lang: Locale; onAnalyse: (dataset
   );
 }
 
-const SRC: Record<string, { icon: IconName; ar: string; en: string }> = {
+const SRC: Record<DatasetMeta["source"]["kind"], { icon: IconName; ar: string; en: string }> = {
   upload: { icon: "upload", ar: "ملف", en: "File" },
   url: { icon: "link", ar: "رابط", en: "Link" },
   file: { icon: "server", ar: "الخادم", en: "Server" },
   fred: { icon: "markets", ar: "FRED", en: "FRED" },
   worldbank: { icon: "compass", ar: "البنك الدولي", en: "World Bank" },
+  etl: { icon: "database", ar: "قواعد بيانات (ETL)", en: "Databases (ETL)" },
 };
 
 function DatasetRow({ d, lang, now, busy, onAnalyse, onRefresh, onRemove }: { d: DatasetMeta; lang: Locale; now: number; busy: string | null; onAnalyse: (id: string) => void; onRefresh: () => void; onRemove: () => void }) {
   const A = (ar: string, en: string) => (lang === "ar" ? ar : en);
-  const s = SRC[d.source.kind];
+  const s = SRC[d.source.kind] ?? SRC.file;
   const canRefresh = d.source.kind !== "upload";
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
