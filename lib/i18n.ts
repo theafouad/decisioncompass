@@ -19,6 +19,7 @@ const dict = {
     reports: { ar: "التقارير", en: "Reports" },
     interest: { ar: "إنذار مبكر: الفائدة والدين", en: "Early warning: rates & debt" },
     oil: { ar: "أثر النفط على الموازنة", en: "Oil & the budget" },
+    alerts: { ar: "مركز التنبيهات المباشرة", en: "Live alert centre" },
     markets: { ar: "مرصد الأسواق والسلع", en: "Markets & commodities" },
     library: { ar: "مكتبة المعرفة", en: "Knowledge library" },
     ask: { ar: "اسأل البوصلة", en: "Ask the Compass" },

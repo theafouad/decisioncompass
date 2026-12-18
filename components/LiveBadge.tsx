@@ -14,7 +14,7 @@ export function LiveBadge({ lang }: { lang: Locale }) {
     m.status === "loading" && !live
       ? A("جارٍ الاتصال بمصدر البيانات…", "Connecting to data source…")
       : live
-        ? A(`بيانات مباشرة من FRED · ${m.liveCount} من ${m.series.length} سلاسل · آخر تحديث ${time(m.fetchedAt)}`, `Live from FRED · ${m.liveCount} of ${m.series.length} series · updated ${time(m.fetchedAt)}`)
+        ? A(`بيانات مباشرة · ${m.liveCount} من ${m.series.length + m.local.length} مؤشرات · آخر تحديث ${time(m.fetchedAt)}`, `Live data · ${m.liveCount} of ${m.series.length + m.local.length} indicators · updated ${time(m.fetchedAt)}`)
         : A("تعذّر الاتصال — تُعرض لقطة البيانات المدمجة", "Offline — showing the bundled data snapshot");
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs" aria-live="polite">
@@ -24,7 +24,7 @@ export function LiveBadge({ lang }: { lang: Locale }) {
       <button type="button" className="btn btn-sm" onClick={() => void refreshMarket(true)} disabled={m.status === "loading"}>
         {m.status === "loading" ? A("جارٍ التحديث…", "Refreshing…") : A("تحديث الآن", "Refresh now")}
       </button>
-      <span className="text-muted">{A("يتجدد تلقائياً كل 5 دقائق", "Auto-refreshes every 5 minutes")}</span>
+      <span className="text-muted">{A("يتجدد تلقائياً كل دقيقة", "Auto-refreshes every minute")}</span>
     </div>
   );
 }

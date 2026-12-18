@@ -29,6 +29,7 @@ Without a key the app runs in **local mode**: deterministic report templates, co
 | Interest early warning | `/[lang]/dashboards/interest` | Official FS sensitivities (+1pp ⇒ +EGP 120bn; +1 EGP ⇒ +EGP 5bn), alert matrix, leading indicators |
 | Oil & budget | `/[lang]/dashboards/oil` | Brent vs $75 assumption, hedging, pass-through, FX |
 | Markets monitor | `/[lang]/markets` | Brent, wheat, EU gas, UST10Y, Fed Funds (IMF/Fed via FRED) with thresholds. **Live**: `/api/market` pulls FRED's free public CSV (no API key), cached 10 min; pages auto-refresh every 5 min, with a manual refresh and fallback to the bundled snapshot |
+| Live alert centre | `/[lang]/alerts` | Live ticker on every page; alert engine compares global markets and USD/EGP with budget assumptions, estimates the deficit impact (oil: press estimate; FX: official FS p.93 sensitivity), and notifies on new / escalated / recovered alerts via a bell, toasts and optional desktop notifications. Refreshes every minute |
 | Knowledge library | `/[lang]/library` | Bilingual search (BM25 + Arabic normalisation + EN→AR glossary), upload PDF/TXT/MD/CSV |
 | Ask | `/[lang]/ask` | Sourced answers; convert any answer into an editable report |
 
@@ -38,7 +39,8 @@ Without a key the app runs in **local mode**: deterministic report templates, co
 * `data/curated.json` — hand-verified transcriptions of the Financial Statement's Fiscal Risks chapter (PDF pp. 88–94), whose text layer is unusable.
 * `lib/data/budget.ts` — structured figures from the Analytical Statement (Table 1, interest, subsidies), the Budget Circular (macro assumptions) and the Financial Statement (sensitivities), each with source + page.
 * `lib/data/market.ts` — monthly snapshot from FRED (IMF primary commodity prices, Federal Reserve), used offline.
-* `lib/data/live.ts` — live fetch of the same FRED series plus daily Brent / 10Y / Fed Funds readings. The server must be able to reach `fred.stlouisfed.org`.
+* `lib/data/live.ts` — live fetch of the same FRED series plus daily Brent / 10Y / Fed Funds readings, and USD/EGP from ExchangeRate-API's free open endpoint. The server must be able to reach `fred.stlouisfed.org` and `open.er-api.com`; without them it falls back to the snapshot (USD/EGP shows as unavailable).
+* `lib/alerts.ts` — alert rules and fiscal-impact estimates; `lib/notify-client.ts` — notification history and preferences (stored in the browser).
 * `kar.pdf` in the PDF folder is unrelated and is not ingested.
 
 ## ملاحظات منهجية / Method notes

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getDict, type Locale } from "@/lib/i18n";
+import { LiveTicker } from "./LiveTicker";
+import { NotificationBell, Toasts } from "./Notifications";
 
 const ICONS: Record<string, string> = {
   overview: "M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z",
@@ -13,6 +15,7 @@ const ICONS: Record<string, string> = {
   markets: "M4 19V9M10 19V5M16 19v-8M22 19H2",
   library: "M4 4h6v16H4V4Zm10 0h6v16h-6V4ZM10 6h4M10 18h4",
   ask: "M4 5h16v11H8l-4 4V5Zm5 5h.01M12 10h.01M15 10h.01",
+  alerts: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
 };
 
 function Icon({ d }: { d: string }) {
@@ -43,6 +46,7 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
     { key: "reports", href: "/reports", label: d.nav.reports },
     { key: "interest", href: "/dashboards/interest", label: d.nav.interest },
     { key: "oil", href: "/dashboards/oil", label: d.nav.oil },
+    { key: "alerts", href: "/alerts", label: d.nav.alerts },
     { key: "markets", href: "/markets", label: d.nav.markets },
     { key: "library", href: "/library", label: d.nav.library },
     { key: "ask", href: "/ask", label: d.nav.ask },
@@ -115,13 +119,16 @@ export function Shell({ lang, children }: { lang: Locale; children: React.ReactN
           </button>
           <div className="text-sm text-muted">{d.ministry}</div>
           <div className="ms-auto flex items-center gap-2">
+            <NotificationBell lang={lang} />
             <Link href={`/${other}${rest}`} className="btn btn-sm" hrefLang={other}>
               {d.switchLang}
             </Link>
           </div>
         </header>
+        <LiveTicker lang={lang} />
         <main className="print-page mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
         <footer className="no-print border-t border-line px-8 py-4 text-xs text-faint">{d.disclaimer}</footer>
+        <Toasts lang={lang} />
       </div>
     </div>
   );
