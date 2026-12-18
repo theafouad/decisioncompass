@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { Chart } from "./charts";
 import { CiteList, Kpi, StatusChip } from "./ui";
 import { ASSUMPTIONS, BUDGET, INTEREST, SENSITIVITY, DEBT_TARGETS } from "@/lib/data/budget";
-import { lastPoint, levelOf, seriesById } from "@/lib/data/market";
+import { levelOf } from "@/lib/data/market";
+import { latest, useSeries } from "@/lib/live-client";
+import { LiveBadge } from "./LiveBadge";
 import { bn, monthLabel, num, pct, signed } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { INTEREST_THRESHOLDS as TH, interestModel, level } from "@/lib/models";
@@ -37,11 +39,12 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
   const curve = [-2, -1, 0, 1, 2, 3, 4, 5, 6];
   const yields = [16, 17, 18, 19, 20, 21, 22];
   const fxs = [47, 49, 51, 53, 55, 58];
-  const us = seriesById("ust10");
-  const ff = seriesById("fedfunds");
+  const us = useSeries("ust10");
+  const ff = useSeries("fedfunds");
 
   return (
     <div className="space-y-6">
+      <LiveBadge lang={lang} />
       <div className={`card flex flex-wrap items-center gap-3 p-4 ${overall === "critical" ? "border-[#f4c0c0] bg-[#fff8f8]" : overall === "warning" ? "border-[#f6dc9a] bg-[#fffbf0]" : ""}`}>
         <StatusChip level={overall} lang={lang} label={A(overall === "critical" ? "إنذار: حرج" : overall === "warning" ? "إنذار: تحذير" : "لا إنذار", overall === "critical" ? "Alert: critical" : overall === "warning" ? "Alert: warning" : "No alert")} />
         <p className="flex-1 text-sm">
@@ -207,10 +210,10 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
                     <div>
                       <div className="text-sm font-semibold">{s.name[lang]}</div>
                       <div className="num text-xs text-muted">
-                        {pct(lastPoint(s).value, lang, 2)} · {monthLabel(lastPoint(s).date, lang)}
+                        {pct(latest(s).value, lang, 2)} · {monthLabel(latest(s).date, lang)}
                       </div>
                     </div>
-                    <StatusChip level={levelOf(s)} lang={lang} />
+                    <StatusChip level={levelOf(s, latest(s).value)} lang={lang} />
                   </div>
                   <Chart
                     compact
