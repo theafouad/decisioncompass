@@ -1,13 +1,14 @@
 /**
- * File-based dataset store. One JSON document per dataset under DATA_DIR (default ./data/datasets),
+ * File-based dataset store. One JSON document per dataset under DATA_DIR (default <STORE_ROOT>/datasets),
  * written atomically (temp file + rename) so a crash never leaves a half-written dataset.
  * Point DATA_DIR at a mounted volume in production; the interface is small enough to swap for a database.
  */
 import { promises as fs } from "fs";
 import path from "path";
 import type { Dataset, DatasetMeta } from "./types";
+import { STORE_ROOT } from "../storage";
 
-export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), "data", "datasets"));
+export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR || path.join(STORE_ROOT, "datasets"));
 const ID = /^[a-z0-9-]{3,64}$/;
 
 const file = (id: string) => {
@@ -16,7 +17,7 @@ const file = (id: string) => {
 };
 
 export async function saveDataset(ds: Dataset) {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.mkdir(/*turbopackIgnore: true*/ DATA_DIR, { recursive: true });
   const target = file(ds.id);
   const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(ds));
@@ -51,7 +52,7 @@ export async function listDatasets(): Promise<DatasetMeta[]> {
   if (listCache && Date.now() - listCache.at < 2000) return listCache.items;
   let names: string[] = [];
   try {
-    names = (await fs.readdir(DATA_DIR)).filter((n) => n.endsWith(".json"));
+    names = (await fs.readdir(/*turbopackIgnore: true*/ DATA_DIR)).filter((n) => n.endsWith(".json"));
   } catch {
     return [];
   }

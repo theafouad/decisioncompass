@@ -1,4 +1,5 @@
 // Server-only module (uses fs). Imported only from route handlers / server components.
+import { STORE_ROOT } from "./storage";
 import { promises as fs } from "fs";
 import path from "path";
 import kb from "../data/kb.json";
@@ -129,7 +130,7 @@ type Index = { chunks: Chunk[]; tf: Map<string, number>[]; len: number[]; df: Ma
 let INDEX: Index | null = null;
 let indexStamp = "";
 
-const USER_KB = path.join(process.cwd(), "data", "user-kb.json");
+const USER_KB = path.join(/*turbopackIgnore: true*/ STORE_ROOT, "user-kb.json");
 
 export async function loadUserChunks(): Promise<Chunk[]> {
   try {

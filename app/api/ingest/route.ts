@@ -1,4 +1,5 @@
 import { execFile } from "child_process";
+import { STORE_ROOT } from "@/lib/storage";
 import { promises as fs } from "fs";
 import os from "os";
 import path from "path";
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   const doc = `u-${Date.now().toString(36)}`;
   const buf = Buffer.from(await file.arrayBuffer());
 
-  const dir = path.join(process.cwd(), "data", "uploads");
+  const dir = path.join(/*turbopackIgnore: true*/ STORE_ROOT, "uploads");
   await fs.mkdir(dir, { recursive: true });
   const stored = path.join(dir, `${doc}-${name.replace(/[^\w.\-؀-ۿ]+/g, "_")}`);
   await fs.writeFile(stored, buf);
