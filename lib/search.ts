@@ -1,4 +1,6 @@
 // Server-only module (uses fs). Imported only from route handlers / server components.
+import { STORE_ROOT } from "./storage";
+import { db, supabaseEnabled } from "./supabase";
 import { promises as fs } from "fs";
 import path from "path";
 import kb from "../data/kb.json";
@@ -129,9 +131,18 @@ type Index = { chunks: Chunk[]; tf: Map<string, number>[]; len: number[]; df: Ma
 let INDEX: Index | null = null;
 let indexStamp = "";
 
-const USER_KB = path.join(process.cwd(), "data", "user-kb.json");
+const USER_KB = path.join(/*turbopackIgnore: true*/ STORE_ROOT, "user-kb.json");
+
+let kbCache: { at: number; chunks: Chunk[] } | null = null;
 
 export async function loadUserChunks(): Promise<Chunk[]> {
+  if (supabaseEnabled) {
+    // short cache: every search builds the index from these chunks, avoid a round-trip per query
+    if (kbCache && Date.now() - kbCache.at < 5000) return kbCache.chunks;
+    const rows = await db.select<{ chunks: Chunk[] }>("user_kb", "?id=eq.1&select=chunks");
+    kbCache = { at: Date.now(), chunks: rows[0]?.chunks ?? [] };
+    return kbCache.chunks;
+  }
   try {
     return JSON.parse(await fs.readFile(USER_KB, "utf-8")) as Chunk[];
   } catch {
@@ -140,6 +151,12 @@ export async function loadUserChunks(): Promise<Chunk[]> {
 }
 
 export async function saveUserChunks(chunks: Chunk[]) {
+  if (supabaseEnabled) {
+    await db.upsert("user_kb", { id: 1, chunks, updated_at: new Date().toISOString() });
+    kbCache = null;
+    INDEX = null;
+    return;
+  }
   await fs.mkdir(path.dirname(USER_KB), { recursive: true });
   await fs.writeFile(USER_KB, JSON.stringify(chunks), "utf-8");
   INDEX = null;

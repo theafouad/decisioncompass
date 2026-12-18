@@ -11,11 +11,8 @@ export default async function ReportsPage({ params }: { params: Promise<{ lang: 
     <>
       <PageHeader
         eyebrow={A("التقارير", "Reports")}
-        title={A("استوديو التقارير التحليلية", "Analytical reports studio")}
-        desc={A(
-          "اختر قالباً تحليلياً أو اكتب موضوعاً مخصصاً؛ يُعد النظام مسودة مستندة إلى وثائق الوزارة وبيانات الأسواق مع ذكر المصادر، ويمكنك إعادة صياغة أو اختصار أو إعادة توليد أي قسم أو فقرة وإضافة ملاحظات دون فقد بقية المحتوى.",
-          "Pick an analytical template or type a custom topic; the system drafts a report grounded in ministry documents and market data with citations. Rephrase, shorten or regenerate any section or paragraph and add notes without losing the rest.",
-        )}
+        title={A("التقارير", "Reports")}
+        desc={A("تقارير تحليلية بتنسيق رسمي جاهزة للطباعة والتصدير، أو اكتب أي موضوع ليُعد النظام إحاطة موثقة بالمصادر.", "Formal, print-ready analytical reports — or type any topic for a sourced brief.")}
       />
       <ReportsHome lang={lang} />
     </>

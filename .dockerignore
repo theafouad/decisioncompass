@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.deck
+data/datasets
+data/uploads
+data/user-kb.json
+.env*
+!.env.example
+*.patch

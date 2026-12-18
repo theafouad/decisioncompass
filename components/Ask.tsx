@@ -58,7 +58,7 @@ export function Ask({ lang }: { lang: Locale }) {
         </form>
         <div className="mt-3 flex flex-wrap gap-2">
           {EXAMPLES[lang].map((e) => (
-            <button key={e} className="chip hover:border-brand hover:text-brand" onClick={() => ask(e)}>
+            <button key={e} className="chip max-w-full whitespace-normal text-start leading-snug hover:border-brand hover:text-brand" onClick={() => ask(e)}>
               {e}
             </button>
           ))}
@@ -124,7 +124,7 @@ export function Ask({ lang }: { lang: Locale }) {
               )}
               <div className="flex gap-2">
                 <Link className="btn btn-sm" href={`/${lang}/reports/custom#topic=${encodeURIComponent(t.q)}`}>
-                  {A("حوّل إلى تقرير قابل للتحرير", "Turn into an editable report")}
+                  {A("اجعله تقريراً", "Make a report")}
                 </Link>
               </div>
             </>

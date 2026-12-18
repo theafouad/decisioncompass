@@ -148,7 +148,7 @@ export function Library({ lang, stats }: { lang: Locale; stats: Stats }) {
 
         <div className="space-y-6">
           <section className="card p-5">
-            <h2 className="mb-1 text-[15px] font-semibold">{A("إضافة تقرير أو دراسة", "Add a report or study")}</h2>
+            <h2 className="mb-1 text-[15px] font-semibold">{A("أضف وثيقة", "Add document")}</h2>
             <p className="mb-3 text-xs leading-relaxed text-muted">{A("PDF أو TXT أو MD أو CSV — عربي أو إنجليزي. يُفهرس فوراً ويصبح متاحاً في البحث والتقارير المخصصة.", "PDF, TXT, MD or CSV — Arabic or English. Indexed immediately and available to search and custom briefs.")}</p>
             <label className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line-strong p-6 text-sm text-muted hover:border-brand hover:text-brand ${uploading ? "opacity-60" : ""}`}>
               <span className="text-2xl">⬆</span>

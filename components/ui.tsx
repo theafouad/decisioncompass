@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 
 export type Level = "good" | "warning" | "critical";
 
-const STATUS_ICON: Record<Level, string> = { good: "✓", warning: "!", critical: "▲" };
+const STATUS_ICON: Record<Level, string> = { good: "✓", warning: "!", critical: "‼" };
 const STATUS_LABEL: Record<Level, { ar: string; en: string }> = {
   good: { ar: "ضمن الحدود", en: "Within range" },
   warning: { ar: "تحذير", en: "Warning" },
@@ -54,9 +54,9 @@ export function Kpi({
     <div className="card flex flex-col gap-2 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[13px] font-medium leading-snug text-muted">{label}</div>
-        {level && <StatusChip level={level} lang={lang} />}
+        {level && level !== "good" && <StatusChip level={level} lang={lang} />}
       </div>
-      <div className="num text-[26px] font-bold leading-none text-ink">{value}</div>
+      <div className="text-[20px] font-bold leading-tight tracking-tight text-ink sm:text-[26px] sm:leading-none">{value}</div>
       {sub && <div className="text-xs leading-relaxed text-muted">{sub}</div>}
       {children}
     </div>

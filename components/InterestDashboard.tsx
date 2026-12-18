@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { Chart } from "./charts";
 import { CiteList, Kpi, StatusChip } from "./ui";
 import { ASSUMPTIONS, BUDGET, INTEREST, SENSITIVITY, DEBT_TARGETS } from "@/lib/data/budget";
-import { lastPoint, levelOf, seriesById } from "@/lib/data/market";
+import { levelOf } from "@/lib/data/market";
+import { latest, useLiveMarket, useSeries } from "@/lib/live-client";
+import { LiveBadge } from "./LiveBadge";
 import { bn, monthLabel, num, pct, signed } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { INTEREST_THRESHOLDS as TH, interestModel, level } from "@/lib/models";
@@ -26,8 +28,11 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
   const lvExp = level(m.interestToExpenditure, TH.interestToExpenditure);
   const overall = [lvRev, lvDef, lvExp].includes("critical") ? "critical" : [lvRev, lvDef, lvExp].includes("warning") ? "warning" : "good";
 
+  const liveFx = useLiveMarket().local.find((l) => l.id === "egpusd")?.value ?? null;
+  const fxNow = liveFx != null ? Math.round(liveFx * 2) / 2 : null;
   const presets = [
-    { k: "base", label: A("الأساسي", "Baseline"), y: BASE_YIELD, fx: ASSUMPTIONS.egpUsd },
+    { k: "base", label: A("الأساسي (الموازنة)", "Baseline (budget)"), y: BASE_YIELD, fx: ASSUMPTIONS.egpUsd },
+    ...(fxNow != null && fxNow !== ASSUMPTIONS.egpUsd ? [{ k: "now", label: A(`سعر الصرف الحالي (${num(fxNow, lang, 1)})`, `Today's FX (${num(fxNow, lang, 1)})`), y: BASE_YIELD, fx: fxNow }] : []),
     { k: "fs", label: A("سيناريو البيان المالي (+1، +1 جنيه)", "FS scenario (+1pp, +1 EGP)"), y: BASE_YIELD + 1, fx: ASSUMPTIONS.egpUsd + 1 },
     { k: "tight", label: A("تشدد عالمي (+2، 52)", "Global tightening (+2pp, 52)"), y: BASE_YIELD + 2, fx: 52 },
     { k: "severe", label: A("صدمة حادة (+4، 58)", "Severe shock (+4pp, 58)"), y: BASE_YIELD + 4, fx: 58 },
@@ -37,14 +42,15 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
   const curve = [-2, -1, 0, 1, 2, 3, 4, 5, 6];
   const yields = [16, 17, 18, 19, 20, 21, 22];
   const fxs = [47, 49, 51, 53, 55, 58];
-  const us = seriesById("ust10");
-  const ff = seriesById("fedfunds");
+  const us = useSeries("ust10");
+  const ff = useSeries("fedfunds");
 
   return (
     <div className="space-y-6">
+      <LiveBadge lang={lang} />
       <div className={`card flex flex-wrap items-center gap-3 p-4 ${overall === "critical" ? "border-[#f4c0c0] bg-[#fff8f8]" : overall === "warning" ? "border-[#f6dc9a] bg-[#fffbf0]" : ""}`}>
         <StatusChip level={overall} lang={lang} label={A(overall === "critical" ? "إنذار: حرج" : overall === "warning" ? "إنذار: تحذير" : "لا إنذار", overall === "critical" ? "Alert: critical" : overall === "warning" ? "Alert: warning" : "No alert")} />
-        <p className="flex-1 text-sm">
+        <p className="min-w-[15rem] flex-1 text-sm leading-relaxed">
           {A(
             `في السيناريو المختار ترتفع فاتورة الفوائد بمقدار ${bn(m.delta, lang, 0)} إلى ${bn(m.interest, lang, 0)}، وتبلغ ${pct(m.interestToRevenue, lang)} من الإيرادات.`,
             `In the selected scenario the interest bill changes by ${bn(m.delta, lang, 0)} to ${bn(m.interest, lang, 0)}, or ${pct(m.interestToRevenue, lang)} of revenue.`,
@@ -70,7 +76,7 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
           />
           <Slider
             label={A("متوسط سعر الصرف (جنيه/دولار)", "Average exchange rate (EGP/USD)")}
-            hint={A(`افتراض الموازنة ${ASSUMPTIONS.egpUsd}`, `Budget assumption ${ASSUMPTIONS.egpUsd}`)}
+            hint={A(`افتراض الموازنة ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · السعر الحالي ${num(liveFx, lang, 2)}` : ""}`, `Budget assumption ${ASSUMPTIONS.egpUsd}${liveFx != null ? ` · today ${num(liveFx, lang, 2)}` : ""}`)}
             value={fx}
             min={40}
             max={70}
@@ -94,10 +100,11 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
               {presets.map((p) => (
                 <button
                   key={p.k}
-                  className={`chip cursor-pointer ${yieldAvg === p.y && fx === p.fx ? "border-brand text-brand" : "hover:border-brand"}`}
+                  className={`chip cursor-pointer ${yieldAvg === p.y && fx === p.fx && pass === 100 ? "border-brand text-brand" : "hover:border-brand"}`}
                   onClick={() => {
                     setYield(p.y);
                     setFx(p.fx);
+                    setPass(100);
                   }}
                 >
                   {p.label}
@@ -186,7 +193,7 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
                         const sel = Math.abs(y - yieldAvg) < 0.5 && Math.abs(f - fx) < 1;
                         return (
                           <td key={f} className={`rounded-md border p-2 status-${lv} ${sel ? "ring-2 ring-ink" : ""}`} title={`${y}% × ${f}`}>
-                            <span aria-hidden className="me-1">{lv === "critical" ? "▲" : lv === "warning" ? "!" : "✓"}</span>
+                            <span aria-hidden className="me-1">{lv === "critical" ? "‼" : lv === "warning" ? "!" : "✓"}</span>
                             {num(r, lang, 1)}%
                           </td>
                         );
@@ -207,10 +214,10 @@ export function InterestDashboard({ lang }: { lang: Locale }) {
                     <div>
                       <div className="text-sm font-semibold">{s.name[lang]}</div>
                       <div className="num text-xs text-muted">
-                        {pct(lastPoint(s).value, lang, 2)} · {monthLabel(lastPoint(s).date, lang)}
+                        {pct(latest(s).value, lang, 2)} · {monthLabel(latest(s).date, lang)}
                       </div>
                     </div>
-                    <StatusChip level={levelOf(s)} lang={lang} />
+                    <StatusChip level={levelOf(s, latest(s).value)} lang={lang} />
                   </div>
                   <Chart
                     compact

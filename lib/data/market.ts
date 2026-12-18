@@ -88,6 +88,22 @@ export function avgSince(s: Series, from: string) {
   return pts.length ? pts.reduce((a, p) => a + p.value, 0) / pts.length : NaN;
 }
 
+/** Egypt's fiscal year starts on 1 July: the start of the fiscal year containing `date` (ISO). */
+export function fiscalYearStart(date: string) {
+  const [y, m] = date.split("-").map(Number);
+  return `${m >= 7 ? y : y - 1}-07-01`;
+}
+
+/**
+ * Average of the current fiscal year so far (by today's date, so a lagging series never
+ * silently reports last year's average). `value` is NaN until the first month is published.
+ * `today` comes from the caller (useToday() in components) so static prerendering stays deterministic.
+ */
+export function fyToDate(s: Series, today: string) {
+  const from = fiscalYearStart(today || s.points[s.points.length - 1].date);
+  return { from, value: avgSince(s, from) };
+}
+
 export function changePct(s: Series, monthsBack = 12) {
   const p = s.points;
   const a = p[p.length - 1 - monthsBack]?.value;
